@@ -4,7 +4,8 @@
 文件本体放在 **MinIO**，热数据与计数器放在 **Redis**，数据库只保存元数据。
 
 - 学号 / 姓名：**24130427100454 / 曹秉卓**
-- 仓库：https://gitee.com/jiu-miovo/material-share-platform
+- 仓库（作业提交）：https://gitee.com/jiu-miovo/material-share-platform
+- 仓库（GitHub 展示同步）：https://github.com/Zinco-798/material-share-platform
 - 本人负责模块：**资料上传与下载**（对象存储 + 内容指纹秒传 + 列表缓存 + 浏览/下载计数）
 
 ## 一、技术栈
