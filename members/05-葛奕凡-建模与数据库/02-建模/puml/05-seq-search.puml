@@ -1,0 +1,42 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #0E7490
+  ActorBorderColor #0891B2
+  LifeLineBorderColor #B6C2CF
+  LifeLineBackgroundColor #F4FAFC
+  ParticipantBorderColor #0891B2
+  ParticipantBackgroundColor #ECFEFF
+  FontColor #0F172A
+  FontSize 12
+}
+autonumber
+actor "学生" as S
+participant "资料库页\nfilehub.html" as UI
+participant "数据层\ncloud-data.js" as CD
+participant "云数据库\nshare_materials" as DB
+
+S -> UI : 打开资料库
+UI -> CD : load()
+CD -> DB : select * where status='APPROVED'
+DB --> CD : 资料列表
+CD -> CD : 写入本地缓存（5 分钟）
+CD --> UI : 派发 docs:ready
+UI --> S : 渲染卡片列表
+
+S -> UI : 输入关键字 / 选择用途 / 切换排序
+UI -> UI : 内存过滤 + 排序
+UI --> S : 即时刷新结果与计数
+
+S -> UI : 点击“下载”
+UI -> CD : 读取 file_path
+alt blobdb: 前缀
+  CD -> DB : 读取 share_file_blobs.content
+  DB --> CD : base64 内容
+  CD --> UI : Blob URL
+else 普通直链
+  CD --> UI : 直接使用 URL
+end
+UI --> S : 浏览器保存文件
+@enduml

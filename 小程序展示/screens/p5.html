@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; -webkit-font-smoothing: antialiased; }
+.wx-field { display: flex; align-items: center; }
+.wx-ta { display: block; }
+.wx-ph { color: #bcbcc6; }
+.wx-scroll-x { overflow-x: auto; }
+.wx-scroll-x::-webkit-scrollbar { display: none; }
+.wx-scroll-y { overflow-y: auto; }
+img { display: block; }
+button { border: 0; background: none; font-family: inherit; }
+
+body {
+  background: #FCFCF8;
+  color: #1a1a2e;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 16px 12px 28px;
+}
+
+.hero {
+  padding: 18px 16px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #10B981, #059669);
+  color: #ffffff;
+}
+
+.hero-title {
+  display: block;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.hero-sub {
+  display: block;
+  margin-top: 6px;
+  font-size: 12.5px;
+  opacity: 0.9;
+}
+
+.card {
+  box-sizing: border-box;
+  margin-top: 12px;
+  padding: 14px;
+  border: 0.5px solid #ecece3;
+  border-radius: 11px;
+  background: #ffffff;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-input {
+  flex: 1;
+  height: 38px;
+  padding: 0 11px;
+  border: 0.5px solid #ecece3;
+  border-radius: 7px;
+  background: #f9fafb;
+  font-size: 13.5px;
+}
+
+.picker {
+  min-width: 90px;
+  padding: 9px 10px;
+  border: 0.5px solid #ecece3;
+  border-radius: 7px;
+  background: #f9fafb;
+  color: #374151;
+  font-size: 13px;
+  text-align: center;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.btn {
+  margin: 0;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: #10B981;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.btn::after { border: 0; }
+
+.btn.ghost {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.btn.danger {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.btn.block { width: 100%; }
+.btn:disabled { opacity: 0.55; }
+
+.section-title {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.item {
+  padding: 12px 0;
+  border-top: 1px solid #f0f1f2;
+}
+
+.item:first-child { border-top: 0; }
+
+.item-title {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.item-desc {
+  display: block;
+  margin-top: 4px;
+  color: #6b7280;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.item-meta {
+  display: block;
+  margin-top: 6px;
+  color: #9ca3af;
+  font-size: 11.5px;
+}
+
+.tag {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 2px 7px;
+  border-radius: 499.5px;
+  background: #ecfdf5;
+  color: #059669;
+  font-size: 11px;
+}
+
+.tag.muted {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.state {
+  padding: 32px 12px;
+  text-align: center;
+}
+
+.state-title {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.state-desc {
+  display: block;
+  margin-top: 6px;
+  color: #6b7280;
+  font-size: 12.5px;
+}
+
+.field {
+  margin-top: 12px;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.input, .textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border: 0.5px solid #ecece3;
+  border-radius: 7px;
+  background: #ffffff;
+  font-size: 13.5px;
+}
+
+.textarea {
+  min-height: 80px;
+}
+
+.error {
+  margin-top: 9px;
+  color: #dc2626;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.file-card {
+  margin-top: 10px;
+  padding: 11px;
+  border-radius: 7px;
+  background: #ecfdf5;
+  color: #065f46;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.detail-title {
+  display: block;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.detail-desc {
+  display: block;
+  margin-top: 9px;
+  color: #374151;
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+.meta-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 9px;
+  color: #6b7280;
+  font-size: 12.5px;
+}
+
+.mini-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 9px;
+}
+
+/* ===== 申请新增分类 ===== */
+
+.ap {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background: #FCFCF8;
+}
+
+.ap-body {
+  flex: 1;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 12px 12px 6px;
+}
+
+.ap-foot {
+  flex: none;
+  box-sizing: border-box;
+  padding: 7px 12px calc(8px + env(safe-area-inset-bottom));
+  border-top: 0.5px solid #ecece3;
+  background: #FCFCF8;
+}
+
+.ap-foot .btn-main {
+  margin-top: 0;
+}
+
+.ap-foot .tip {
+  margin-top: 5px;
+}
+
+.ap-foot .ap-err {
+  margin-top: 0;
+  margin-bottom: 7px;
+}
+
+/* ---- 头部 ---- */
+.head {
+  position: relative;
+  overflow: hidden;
+  padding: 16px 16px 17px;
+  border-radius: 14px;
+  background: linear-gradient(150deg, #2b3257 0%, #1a1a2e 58%, #121223 100%);
+}
+
+.h-glow {
+  position: absolute;
+  width: 160px;
+  height: 160px;
+  right: -55px;
+  top: -65px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.34) 0%, rgba(16, 185, 129, 0) 68%);
+}
+
+.h-t {
+  position: relative;
+  display: block;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.h-d {
+  position: relative;
+  display: block;
+  margin-top: 5px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+/* ---- 卡片与表单 ---- */
+.card {
+  box-sizing: border-box;
+  margin-top: 10px;
+  padding: 13px 13px 15px;
+  border: 0.5px solid #ecece3;
+  border-radius: 13px;
+  background: #ffffff;
+  box-shadow: 0 1.5px 7px rgba(26, 26, 46, 0.03);
+}
+
+.fl {
+  margin-top: 14px;
+}
+
+.fl:first-child {
+  margin-top: 0;
+}
+
+.fl-head {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 7px;
+}
+
+.fl-t {
+  display: block;
+  margin-bottom: 7px;
+  color: #3c3c4a;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.fl-head .fl-t {
+  margin-bottom: 0;
+}
+
+.fl-opt {
+  margin-left: 6px;
+  color: #a8a8b4;
+  font-size: 10.5px;
+}
+
+.ib {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 46px;
+  padding: 0 11px;
+  border: 0.5px solid #ecece3;
+  border-radius: 9px;
+  background: #fbfbf7;
+}
+
+.ib-in {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  color: #1a1a2e;
+  font-size: 13.5px;
+}
+
+.ib-ph {
+  color: #bcbcc6;
+}
+
+.ta {
+  box-sizing: border-box;
+  padding: 10px 11px;
+  border: 0.5px solid #ecece3;
+  border-radius: 9px;
+  background: #fbfbf7;
+}
+
+.ta-in {
+  width: 100%;
+  min-height: 48px;
+  color: #1a1a2e;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.cats {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.cat {
+  margin: 0 6px 6px 0;
+  padding: 7px 13px;
+  border: 0.5px solid #ecece3;
+  border-radius: 499.5px;
+  background: #fbfbf7;
+  color: #6b6b7a;
+  font-size: 12px;
+}
+
+.cat.on {
+  border-color: #10B981;
+  background: #ecfdf5;
+  color: #059669;
+  font-weight: 700;
+}
+
+/* ---- 提交 ---- */
+.btn-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  margin-top: 16px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #10B981, #059669);
+  box-shadow: 0 7px 15px rgba(16, 185, 129, 0.28);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.btn-main.off {
+  opacity: 0.6;
+  box-shadow: none;
+}
+
+.ap-err {
+  display: block;
+  margin-top: 11px;
+  padding: 9px 10px;
+  border-radius: 7px;
+  background: #fef2f2;
+  color: #dc2626;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.tip {
+  margin-top: 12px;
+  color: #a8a8b4;
+  font-size: 10.5px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* ---- 未登录 ---- */
+.guest {
+  margin-top: 40px;
+  padding: 30px 20px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 0.5px solid #ecece3;
+  text-align: center;
+}
+
+.g-t {
+  display: block;
+  color: #1a1a2e;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.g-d {
+  display: block;
+  margin-top: 6px;
+  color: #a8a8b4;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.g-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  margin-top: 15px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #10B981, #059669);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ---- 提交成功 ---- */
+.done {
+  margin-top: 30px;
+  padding: 28px 20px 22px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 0.5px solid #ecece3;
+  text-align: center;
+}
+
+.d-ico {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto;
+  border-radius: 18px;
+  background: #ecfdf5;
+  color: #10B981;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.d-t {
+  display: block;
+  margin-top: 12px;
+  color: #1a1a2e;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.d-d {
+  display: block;
+  margin-top: 7px;
+  color: #7c7c8a;
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+.d-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  margin-top: 16px;
+  border-radius: 10px;
+  background: #1a1a2e;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.d-lk {
+  margin-top: 11px;
+  color: #10B981;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+
+.ap { height: 780px !important; }
+body { width: 375px; min-height: 100vh; background: #FCFCF8; }
+</style></head>
+<body><div class="ap"><div class="wx-scroll-y ap-body" enhanced="true"><div class="head"><div class="h-glow"></div><span class="h-t">申请新增分类</span><span class="h-d">课程改了、专题拆得更细，或者你想给某门课单独加一类，都可以提。审核通过后全端通用。</span></div><div class="card"><div class="fl"><span class="fl-t">分类名称</span><div class="ib"><div class="wx-field  ib-in">性能调优与压测报告</div></div></div><div class="fl"><div class="fl-head"><span class="fl-t">挂在哪门课下</span><span class="fl-opt">选「新增一级分类」就是新开一门课</span></div><div class="cats"><div class="cat ">新增一级分类</div><div class="cat ">操作系统</div><div class="cat on">软件测试</div><div class="cat ">软件工程与建模</div><div class="cat ">离散数学</div><div class="cat ">数据分析与机器学习</div><div class="cat ">大学英语</div><div class="cat ">论文与竞赛</div><div class="cat ">其他资料</div></div></div><div class="fl"><div class="fl-head"><span class="fl-t">说明</span><span class="fl-opt">选填，写清为什么要加这一类</span></div><div class="ta"><div class="wx-field wx-ta ta-in">想和性能测试分开，压测报告单独归档更好找</div></div></div></div></div><div class="ap-foot"><div class="btn-main "><span class="">提交申请</span></div><div class="tip"><span class="">提交后进入管理员审核队列，通过前不会出现在分类里</span></div></div></div></body></html>

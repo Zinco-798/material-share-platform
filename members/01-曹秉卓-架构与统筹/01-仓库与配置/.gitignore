@@ -1,0 +1,27 @@
+# 构建产物
+target/
+*.jar
+*.war
+
+# 依赖
+node_modules/
+
+# 日志与临时文件
+*.log
+logs/
+~$*
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# 本地覆盖配置
+application-local.properties

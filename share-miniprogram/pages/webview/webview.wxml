@@ -1,0 +1,4 @@
+<view class="wv">
+  <web-view wx:if="{{url}}" src="{{url}}" binderror="onLoadError"></web-view>
+  <view class="wv-tip" wx:if="{{tip}}">{{tip}}</view>
+</view>

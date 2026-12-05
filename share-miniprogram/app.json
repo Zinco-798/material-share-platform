@@ -1,0 +1,49 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/detail/detail",
+    "pages/webview/webview",
+    "pages/upload/upload",
+    "pages/category-apply/category-apply",
+    "pages/guestbook/guestbook",
+    "pages/mine/mine",
+    "pages/settings/settings",
+    "pages/login/login"
+  ],
+  "window": {
+    "navigationBarTitleText": "星链",
+    "navigationBarBackgroundColor": "#FCFCF8",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#FCFCF8",
+    "backgroundTextStyle": "light"
+  },
+  "tabBar": {
+    "color": "#5B6A80",
+    "selectedColor": "#10B981",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "资料广场",
+        "iconPath": "images/tabbar/home.png",
+        "selectedIconPath": "images/tabbar/home-on.png"
+      },
+      {
+        "pagePath": "pages/upload/upload",
+        "text": "上传",
+        "iconPath": "images/tabbar/upload.png",
+        "selectedIconPath": "images/tabbar/upload-on.png"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的",
+        "iconPath": "images/tabbar/mine.png",
+        "selectedIconPath": "images/tabbar/mine-on.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

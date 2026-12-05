@@ -1,0 +1,17 @@
+星链 Link 学习资料共享平台 · 小组分工交付包
+学号 24130427100454 ｜ 统本软件工程 2406 班 ｜ 2026 年 12 月
+
+仓库地址：https://gitee.com/jiu-miovo/material-share-platform
+线上地址：https://material-share-mini.app.workbuddy.host/home.html?sharecode=CLPGWIEOQR
+
+成员：葛奕凡
+角色：建模工程师
+分工：类图、顺序图、状态机、E-R 与表结构（工作量 16%）
+
+本包内容
+01-数据库/     schema.sql 建表脚本、domain 实体类
+02-建模/       类图、顺序图、状态机、E-R 的 .puml 与导出 PNG
+
+说明
+- 建表脚本只建不删，可重复执行；字段与报告表 3-2 一致。
+- 建模图用 PlantUML，导出图与源文件同名，可直接重出。

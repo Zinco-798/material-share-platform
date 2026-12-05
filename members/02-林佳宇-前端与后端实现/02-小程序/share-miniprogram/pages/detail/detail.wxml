@@ -1,0 +1,100 @@
+<view class="dt">
+
+  <!-- ===== 加载 ===== -->
+  <view class="sk-card" wx:if="{{viewState === 'loading'}}">
+    <view class="sk-line w1"></view>
+    <view class="sk-line w2"></view>
+    <view class="sk-line w3"></view>
+  </view>
+
+  <!-- ===== 出错 ===== -->
+  <view class="panel state" wx:elif="{{viewState === 'error'}}">
+    <view class="st-ico bad">!</view>
+    <text class="st-t">这份资料没打开</text>
+    <text class="st-d">{{errorText}}</text>
+    <view class="st-btn" bindtap="load">重新加载</view>
+  </view>
+
+  <!-- ===== 内容 ===== -->
+  <block wx:else>
+  <scroll-view class="dt-body" scroll-y enhanced show-scrollbar="{{false}}">
+    <view class="head">
+      <view class="h-glow"></view>
+      <view class="h-top">
+        <view class="ft {{row.extClass}}">
+          <text class="ft-t">{{row.extText}}</text>
+        </view>
+        <view class="h-main">
+          <text class="h-title">{{row.title}}</text>
+          <view class="h-chips">
+            <text class="chip">{{row.subject || '未分类'}}</text>
+            <text class="chip sub" wx:if="{{row.sub_category}}">{{row.sub_category}}</text>
+            <text class="chip mut">{{row.sizeText}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="h-meta">
+        <text>{{row.owner_name || '匿名同学'}} 上传</text>
+        <text class="dot">·</text>
+        <text>{{row.timeText}}</text>
+        <text class="dot">·</text>
+        <text>下载 {{row.downloads || 0}}</text>
+      </view>
+    </view>
+
+    <!-- 说明 -->
+    <view class="card" wx:if="{{row.description}}">
+      <text class="c-t">资料说明</text>
+      <text class="c-d">{{row.description}}</text>
+    </view>
+
+    <!-- 文件信息 -->
+    <view class="card">
+      <text class="c-t">文件信息</text>
+      <view class="kv">
+        <text class="k">文件名</text>
+        <text class="v">{{row.file_name}}</text>
+      </view>
+      <view class="kv">
+        <text class="k">格式</text>
+        <text class="v">{{row.file_type}} · {{row.sizeText}}</text>
+      </view>
+      <view class="kv" wx:if="{{row.imageCount > 1}}">
+        <text class="k">图片数量</text>
+        <text class="v">{{row.imageCount}} 张</text>
+      </view>
+      <view class="kv">
+        <text class="k">上传时间</text>
+        <text class="v">{{row.timeText}}</text>
+      </view>
+    </view>
+
+    <text class="dt-err" wx:if="{{errorText}}">{{errorText}}</text>
+  </scroll-view>
+
+  <!-- 固定底栏 -->
+  <view class="dt-foot">
+    <view class="act-bar">
+      <view class="btn-open {{opening ? 'off' : ''}}" bindtap="openFile">
+        <text class="bo-ico" wx:if="{{!row.canPreviewImage}}">↓</text>
+        <text>{{opening ? '正在打开…' : (row.canPreviewImage ? '查看图片' : '在线查看')}}</text>
+      </view>
+      <button class="btn-share" open-type="share">
+        <text>分享</text>
+      </button>
+    </view>
+
+    <view class="tip">
+      <text wx:if="{{row.imageCount > 1}}">共 {{row.imageCount}} 张，打开后左右滑切换，可长按保存</text>
+      <text wx:elif="{{row.canPreviewImage}}">图片会直接全屏预览，可长按保存</text>
+      <text wx:else>在微信里直接翻页看正文，不用下载</text>
+    </view>
+
+    <view class="links">
+      <text bindtap="goIndex">返回资料广场</text>
+      <text class="sep">|</text>
+      <text bindtap="goMine">我的资料</text>
+    </view>
+  </view>
+  </block>
+</view>

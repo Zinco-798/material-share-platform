@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; -webkit-font-smoothing: antialiased; }
+.wx-field { display: flex; align-items: center; }
+.wx-ta { display: block; }
+.wx-ph { color: #bcbcc6; }
+.wx-scroll-x { overflow-x: auto; }
+.wx-scroll-x::-webkit-scrollbar { display: none; }
+.wx-scroll-y { overflow-y: auto; }
+img { display: block; }
+button { border: 0; background: none; font-family: inherit; }
+
+body {
+  background: #FCFCF8;
+  color: #1a1a2e;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 16px 12px 28px;
+}
+
+.hero {
+  padding: 18px 16px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #10B981, #059669);
+  color: #ffffff;
+}
+
+.hero-title {
+  display: block;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.hero-sub {
+  display: block;
+  margin-top: 6px;
+  font-size: 12.5px;
+  opacity: 0.9;
+}
+
+.card {
+  box-sizing: border-box;
+  margin-top: 12px;
+  padding: 14px;
+  border: 0.5px solid #ecece3;
+  border-radius: 11px;
+  background: #ffffff;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-input {
+  flex: 1;
+  height: 38px;
+  padding: 0 11px;
+  border: 0.5px solid #ecece3;
+  border-radius: 7px;
+  background: #f9fafb;
+  font-size: 13.5px;
+}
+
+.picker {
+  min-width: 90px;
+  padding: 9px 10px;
+  border: 0.5px solid #ecece3;
+  border-radius: 7px;
+  background: #f9fafb;
+  color: #374151;
+  font-size: 13px;
+  text-align: center;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.btn {
+  margin: 0;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: #10B981;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.btn::after { border: 0; }
+
+.btn.ghost {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.btn.danger {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.btn.block { width: 100%; }
+.btn:disabled { opacity: 0.55; }
+
+.section-title {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.item {
+  padding: 12px 0;
+  border-top: 1px solid #f0f1f2;
+}
+
+.item:first-child { border-top: 0; }
+
+.item-title {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.item-desc {
+  display: block;
+  margin-top: 4px;
+  color: #6b7280;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.item-meta {
+  display: block;
+  margin-top: 6px;
+  color: #9ca3af;
+  font-size: 11.5px;
+}
+
+.tag {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 2px 7px;
+  border-radius: 499.5px;
+  background: #ecfdf5;
+  color: #059669;
+  font-size: 11px;
+}
+
+.tag.muted {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.state {
+  padding: 32px 12px;
+  text-align: center;
+}
+
+.state-title {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.state-desc {
+  display: block;
+  margin-top: 6px;
+  color: #6b7280;
+  font-size: 12.5px;
+}
+
+.field {
+  margin-top: 12px;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.input, .textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border: 0.5px solid #ecece3;
+  border-radius: 7px;
+  background: #ffffff;
+  font-size: 13.5px;
+}
+
+.textarea {
+  min-height: 80px;
+}
+
+.error {
+  margin-top: 9px;
+  color: #dc2626;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.file-card {
+  margin-top: 10px;
+  padding: 11px;
+  border-radius: 7px;
+  background: #ecfdf5;
+  color: #065f46;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.detail-title {
+  display: block;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.detail-desc {
+  display: block;
+  margin-top: 9px;
+  color: #374151;
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+.meta-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 9px;
+  color: #6b7280;
+  font-size: 12.5px;
+}
+
+.mini-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 9px;
+}
+
+/* ===== 上传 ===== */
+
+.up {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background: #FCFCF8;
+}
+
+/* 内容区自己滚，底部按钮常驻 */
+.up-body {
+  flex: 1;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 12px 12px 6px;
+}
+
+.up-foot {
+  flex: none;
+  box-shadow: 0 -4px 11px rgba(26, 26, 46, 0.05);
+  box-sizing: border-box;
+  padding: 7px 12px calc(8px + env(safe-area-inset-bottom));
+  border-top: 0.5px solid #ecece3;
+  background: #FCFCF8;
+}
+
+.up-foot .btn-main {
+  margin-top: 0;
+}
+
+.up-foot .tip {
+  margin-top: 5px;
+}
+
+.up-foot .up-err {
+  margin-top: 0;
+  margin-bottom: 7px;
+}
+
+/* ---- 未登录 ---- */
+.guest {
+  position: relative;
+  overflow: hidden;
+  margin-top: 4px;
+  padding: 28px 20px 22px;
+  border-radius: 16px;
+  background: linear-gradient(155deg, #2b3257 0%, #1a1a2e 55%, #121223 100%);
+  text-align: center;
+}
+
+.g-glow {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  right: -70px;
+  top: -80px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.42) 0%, rgba(16, 185, 129, 0) 68%);
+}
+
+.g-ico {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 62px;
+  height: 62px;
+  margin: 0 auto;
+  border: 0.5px solid rgba(255, 255, 255, 0.16);
+  border-radius: 19px;
+  background: rgba(255, 255, 255, 0.10);
+  color: #10B981;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* 上传箭头用形状画，避免字符在部分机型上被当成数字 */
+.g-arw {
+  position: relative;
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
+  background: #10B981;
+}
+
+.g-arw::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -9px;
+  margin-left: -8.5px;
+  width: 0;
+  height: 0;
+  border-left: 8.5px solid transparent;
+  border-right: 8.5px solid transparent;
+  border-bottom: 10px solid #10B981;
+}
+
+.g-t {
+  position: relative;
+  display: block;
+  margin-top: 13px;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.g-d {
+  position: relative;
+  display: block;
+  margin-top: 6px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+.g-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  margin-top: 16px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #10B981, #059669);
+  box-shadow: 0 6px 14px rgba(16, 185, 129, 0.3);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.g-lk {
+  position: relative;
+  margin-top: 11px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 11px;
+  text-align: center;
+}
+
+/* ---- 头部说明 ---- */
+.head {
+  position: relative;
+  overflow: hidden;
+  padding: 16px 16px 17px;
+  border-radius: 14px;
+  background: linear-gradient(150deg, #2b3257 0%, #1a1a2e 58%, #121223 100%);
+}
+
+.h-glow {
+  position: absolute;
+  width: 160px;
+  height: 160px;
+  right: -55px;
+  top: -65px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.34) 0%, rgba(16, 185, 129, 0) 68%);
+}
+
+.h-t {
+  position: relative;
+  display: block;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.h-d {
+  position: relative;
+  display: block;
+  margin-top: 5px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+/* ---- 卡片 ---- */
+.card {
+  box-sizing: border-box;
+  margin-top: 10px;
+  padding: 13px 13px 15px;
+  border: 0.5px solid #ecece3;
+  border-radius: 13px;
+  background: #ffffff;
+  box-shadow: 0 1.5px 7px rgba(26, 26, 46, 0.03);
+}
+
+.c-t {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: #1a1a2e;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.c-req {
+  color: #a8a8b4;
+  font-size: 10.5px;
+  font-weight: 400;
+}
+
+/* ---- 选择文件 ---- */
+.drop {
+  margin-top: 10px;
+  padding: 22px 10px 20px;
+  border: 1px dashed #d9e8e1;
+  border-radius: 10px;
+  background: #fbfdfb;
+  text-align: center;
+}
+
+.drop-hover {
+  border-color: #10B981;
+  background: #f2fbf7;
+}
+
+/* ---- 图片入口 ---- */
+.srcs {
+  display: flex;
+  margin-top: 8px;
+}
+
+.src {
+  flex: 1;
+  padding: 10px 0 9px;
+  border: 0.5px solid #ecece3;
+  border-radius: 9px;
+  background: #fbfbf7;
+  text-align: center;
+}
+
+.src + .src {
+  margin-left: 8px;
+}
+
+.src-hover {
+  border-color: #10B981;
+  background: #f2fbf7;
+}
+
+.src-t {
+  display: block;
+  color: #1a1a2e;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.src-d {
+  display: block;
+  margin-top: 3px;
+  color: #a8a8b4;
+  font-size: 10px;
+}
+
+.d-ico {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  margin: 0 auto;
+  border-radius: 12px;
+  background: #ecfdf5;
+  color: #10B981;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.d-t {
+  display: block;
+  margin-top: 9px;
+  color: #1a1a2e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.d-d {
+  display: block;
+  margin-top: 4px;
+  color: #a8a8b4;
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+/* ---- 已选文件 ---- */
+.fcard {
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
+  padding: 10px;
+  border: 0.5px solid #ecece3;
+  border-radius: 10px;
+  background: #fbfbf7;
+}
+
+.f-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.f-name {
+  display: block;
+  overflow: hidden;
+  color: #1a1a2e;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.f-size {
+  display: block;
+  margin-top: 4px;
+  color: #a8a8b4;
+  font-size: 10.5px;
+}
+
+.f-x {
+  flex: none;
+  width: 28px;
+  color: #bcbcc6;
+  font-size: 18px;
+  text-align: center;
+  line-height: 1;
+}
+
+/* ---- 已选图片 ---- */
+.shots {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.shot {
+  position: relative;
+  overflow: hidden;
+  width: calc((100% - 12px) / 3);
+  height: 98px;
+  margin: 0 6px 6px 0;
+  border-radius: 8px;
+  background: #f2f2ea;
+}
+
+.shot:nth-child(3n) {
+  margin-right: 0;
+}
+
+.shot-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.shot-x {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 0 8px 0 8px;
+  background: rgba(18, 18, 35, 0.55);
+  color: #ffffff;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.shot-idx {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 2px 5px;
+  border-radius: 0 6px 0 8px;
+  background: rgba(16, 185, 129, 0.92);
+  color: #ffffff;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.shot.add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed #d9e8e1;
+  background: #fbfdfb;
+}
+
+.add-hover {
+  border-color: #10B981;
+  background: #f2fbf7;
+}
+
+.add-plus {
+  color: #10B981;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.add-t {
+  margin-top: 4px;
+  color: #a8a8b4;
+  font-size: 10px;
+}
+
+.shots-tip {
+  color: #a8a8b4;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* ---- 文件类型块 ---- */
+.ft {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 38px;
+  height: 42px;
+  margin-right: 9px;
+  border-radius: 8px;
+  background: #ecfdf5;
+}
+
+.ft-t {
+  color: #047857;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.ft.ppt { background: #fff3ea; }
+.ft.ppt .ft-t { color: #c2410c; }
+.ft.doc { background: #eff6ff; }
+.ft.doc .ft-t { color: #1d4ed8; }
+.ft.pdf { background: #fef2f2; }
+.ft.pdf .ft-t { color: #b91c1c; }
+.ft.zip { background: #faf5ff; }
+.ft.zip .ft-t { color: #7e22ce; }
+.ft.img { background: #f0f9ff; }
+.ft.img .ft-t { color: #0369a1; }
+
+/* ---- 表单 ---- */
+.fl {
+  margin-top: 14px;
+}
+
+.fl-head {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 7px;
+}
+
+.fl-t {
+  display: block;
+  margin-bottom: 7px;
+  color: #3c3c4a;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.fl-head .fl-t {
+  margin-bottom: 0;
+}
+
+.fl-opt {
+  margin-left: 6px;
+  color: #a8a8b4;
+  font-size: 10.5px;
+}
+
+.ib {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 46px;
+  padding: 0 11px;
+  border: 0.5px solid #ecece3;
+  border-radius: 9px;
+  background: #fbfbf7;
+}
+
+.ib-in {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  color: #1a1a2e;
+  font-size: 13.5px;
+}
+
+.ib-ph {
+  color: #bcbcc6;
+}
+
+.ta {
+  box-sizing: border-box;
+  padding: 10px 11px;
+  border: 0.5px solid #ecece3;
+  border-radius: 9px;
+  background: #fbfbf7;
+}
+
+.ta-in {
+  width: 100%;
+  min-height: 48px;
+  color: #1a1a2e;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* ---- 分类 ---- */
+.cats {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.cat {
+  margin: 0 6px 6px 0;
+  padding: 7px 13px;
+  border: 0.5px solid #ecece3;
+  border-radius: 499.5px;
+  background: #fbfbf7;
+  color: #6b6b7a;
+  font-size: 12px;
+}
+
+.cat.on {
+  border-color: #10B981;
+  background: #ecfdf5;
+  color: #059669;
+  font-weight: 700;
+}
+
+/* ---- 细分 ---- */
+.sub-head {
+  display: flex;
+  align-items: baseline;
+  margin: 10px 0 6px;
+}
+
+.sub-t {
+  color: #3c3c4a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sub-opt {
+  margin-left: 6px;
+  color: #a8a8b4;
+  font-size: 10px;
+}
+
+.subs {
+  display: block;
+  width: 100%;
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+.sub {
+  display: inline-block;
+  margin: 0 5px 5px 0;
+  padding: 5px 11px;
+  border: 0.5px dashed #dfdfd2;
+  border-radius: 499.5px;
+  background: #fbfdfb;
+  color: #6b6b7a;
+  font-size: 11px;
+}
+
+.sub.on {
+  border-style: solid;
+  border-color: #10B981;
+  background: #10B981;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.apply-row {
+  display: flex;
+  align-items: center;
+  margin-top: 4px;
+  padding: 8px 9px;
+  border: 0.5px dashed #d9e8e1;
+  border-radius: 8px;
+  background: #fbfdfb;
+}
+
+.apply-hover {
+  border-color: #10B981;
+  background: #f2fbf7;
+}
+
+.ar-plus {
+  margin-right: 5px;
+  color: #10B981;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ar-t {
+  color: #059669;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ---- 提交 ---- */
+.btn-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  margin-top: 16px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #10B981, #059669);
+  box-shadow: 0 7px 15px rgba(16, 185, 129, 0.28);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.btn-main.off {
+  opacity: 0.6;
+  box-shadow: none;
+}
+
+.up-err {
+  display: block;
+  margin-top: 11px;
+  padding: 9px 10px;
+  border-radius: 7px;
+  background: #fef2f2;
+  color: #dc2626;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.tip {
+  margin-top: 12px;
+  color: #a8a8b4;
+  font-size: 10.5px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+
+.sim-tabbar { display: flex; align-items: stretch; height: 50px; background: #ffffff;
+  border-top: 1px solid #ECECE3; }
+.sim-tab { flex: 1; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 2px; }
+.sim-tab img { width: 25px; height: 25px; display: block; }
+.sim-tab span { font-size: 10px; line-height: 1; color: #5B6A80; }
+.sim-tab.on span { color: #10B981; }
+/* 预览专用：根容器 min-height:100vh 会把 tabBar 推到视口外，这里放开 */
+.page, .mn, .up, .dt, .ap { min-height: 0 !important; }
+
+.up { height: 780px !important; }
+body { width: 375px; min-height: 100vh; background: #FCFCF8; }
+</style></head>
+<body><div class="up"><div class="wx-scroll-y up-body" enhanced="true"><div class="head"><div class="h-glow"></div><span class="h-t">上传一份资料</span><span class="h-d">课件、笔记、真题、板书照片都行，传完同学在广场就能搜到</span></div><div class="card"><div class="c-t"><span class="">资料内容</span><span class="c-req">必填 · 单份最大 20MB</span></div><div class="fcard"><div class="ft ppt"><span class="ft-t">PPTX</span></div><div class="f-main"><span class="f-name">第7章 性能测试.pptx</span><span class="f-size">16.0 MB</span></div><div class="f-x"><span class="">×</span></div></div></div><div class="card"><div class="c-t"><span class="">资料信息</span></div><div class="fl"><span class="fl-t">标题</span><div class="ib"><div class="wx-field  ib-in">第7章 性能测试</div></div></div><div class="fl"><span class="fl-t">分类</span><div class="cats"><div class="cat ">操作系统</div><div class="cat on">软件测试</div><div class="cat ">软件工程与建模</div><div class="cat ">离散数学</div><div class="cat ">数据分析与机器学习</div><div class="cat ">大学英语</div><div class="cat ">论文与竞赛</div><div class="cat ">其他资料</div></div><div class="sub-head"><span class="sub-t">细分</span><span class="sub-opt">选填，分得越细同学越好找</span></div><div class="wx-scroll-x cats subs"><div class="sub ">不细分</div><div class="sub ">软件测试基础</div><div class="sub ">接口测试</div><div class="sub on">性能测试</div><div class="sub ">App 测试</div></div><div class="apply-row"><span class="ar-plus">＋</span><span class="ar-t">没有合适的细分？申请新增分类</span></div></div><div class="fl"><div class="fl-head"><span class="fl-t">说明</span><span class="fl-opt">选填，写清重点别人更好找</span></div><div class="ta"><div class="wx-field wx-ta ta-in">负载、并发与性能指标，含 JMeter 场景设计</div></div></div></div></div><div class="up-foot"><div class="btn-main "><span class="">上传并发布</span></div><div class="tip"><span class="">上传后立即出现在资料广场，可在「我的」里下架或删除</span></div></div></div><div class="sim-tabbar"><div class="sim-tab"><img src="data:image/png;base64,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" alt=""><span>资料广场</span></div><div class="sim-tab on"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFEAAABRCAYAAACqj0o2AAAFj0lEQVR4nO2bzW8bRRiHf++sN/baSbxJKfwP5IgKKhzaqopKI4QQkiPEqRJUPXChcCkIZG9biUqolF57KHcbCQ4pcigkAS6VeuCAKiQkDiAVhNomsWPHH7s7L5rdNDQh6Vf8MU7nkRLLu6vx+Nl3Zt6ZWQMGg8FgMBgMBoPBYDAYDAaDwbBbYKZ+V2GwKeasdZFG5iOjoi+KwOx83l0/ms+LRy/qSYRV1MWy3G9Pnx/78ZM77tzZK6PFk+Pxef1ECu0ElkoC5En36ulL5Gbe40Z7nNLJKbFnTzk7c2pMndNNJGkncHo6jASOpI/zcs0HkAAQ0Ihjc9O/zo3akcor55YikUqoBpC+AusBKBIYIzmgUSeho0gxEAIVghJcbQSUsveRMzyrU9MWmgoUKvb+d70goaNIoZ1AZguWEDSUEGD+73oComOkn0ihlUAwUSZJHMg/uR18TU5SXevTcAoscZHb/iy56ajOOokUWglM2haYK9KSkyBaQMpWRwMkLBWJf2WH+DWut35WA4xOIoVOAhlYCuqtl1cmvd9Yyqch15qzepUY/eOQ1wwrtUk1QusksncfxqpXK9D9BMqV5pGVKe9aNL0j8jfVNFBlrLx+7o5KcR4osodTxF59EAF5imYis9sLrL565jqKJx142+R+BMY3F5MqR7yfyNFyfjwqo0eLFr2RWMwJwGO37H0mxjLHuaJmIlsInM8nsHd0YwRuxlkMVXPdVqQztI/Imnlm9v0MCoWerP50XyIzYboUZq+cckH0jqyutsFgGtpC4CEveKgy1/q9LUQyV1Zb1qizvwn3hSgaVR888BKJOPrCNxdrYF4QbmaIRpwhJizJxmMIvJ/I8WGb3ExS1hr/2JJ+jW5gLid3SZ9YYJy45IeW/aZcrl+GL2e40ThcnXpMgduJrDcuo9WeYR9Hbx/96O+oOaub2GU2zk+7BcVfZGXywzsA3lo/Hi8gBDsrOx5AKkRLG8tGNJChB/RG4uY8UZG7wR37klGX0aWytZNIUUSGA1f2A+j7MtJuwEjsAEZiBzAStRtY5vNxeQcLYS/yM13q2FmJh+7mfB60pQt17IREgrqfBM7Onj4mUomnqN66tDjlVaPcTY+I7GodRWdWaBjubOGCNZ75gtKpT6VllfcW88O9WkV52Dpmy97n99axUys9O4vE+C6G2ZkPxth2TsjKaohA+jTi7Pep8Ry8/A+YmLD6lQRvqONX77pwxt+W1dUQ7dCnbGZ/s8rPw8vP77SOohPTrcrNxRoBv5CtNkPYQhBK9mX8RJcu2A4RoQUJtZuYlPVmVbTl79G5Gzf63JxRILVCA6AKsd4qBCyhQ1+4mbiCRERSBpTAcvS+UOi3xDWYezsP3zkU1KodqbPo8Pg3UFA6yU/UjIX43sch9EIMijQWpNdANQgSGZRUL8QsEYQhJB+IThzc4kGnPqOfxFsTcQSynEMoidLJDGWSFgn6Pjpemuh/8q69xOnpUD29UDnqfSfrqzkQzclb1Y+XJ/Nn4u3X6f4l7tugZ1riqc0nUIW8LwGovzW0C0JNI/HelKlYtKIdQfWqMXpG4l00bLqDFYkDRPciUeBuM7RQLKJvLCwQikUO5TUrAWewJEpGba05atEka/MHlt32YR4UiQQpISReypa9NFhYINk/kSQILJmacoQF29EaNpG2EmX0n0DcDiBSifMQOnW5DLR8QEpGwlIWpXYSGXBINV1GqNI5bgUyOqoT8e9jWFWLGSlOtEgPiaV4GkZAmdKpF6PfocTNRc/cTkrQSBrydmWuYo9W4yfTaEdR2ZnOgeONnuzVs8coId6AH6qfUqiGrdsUQ8K2iRk/CWldWJo8VdFoR/LJprORwkULpRKQe1bvO7sAofVTGgaDwWAwGAwGg8FgMGB38S83m2NqF22aDwAAAABJRU5ErkJggg==" alt=""><span>上传</span></div><div class="sim-tab"><img src="data:image/png;base64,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" alt=""><span>我的</span></div></div><script>document.querySelector(".up-body").scrollTop = 520;</script></body></html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>星链 · 小程序界面预览</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; min-height: 100vh;
+    background: #f2f2ec; color: #1a1a2e;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .head {
+    width: 100%; padding: 20px 18px 14px; text-align: center;
+    background: linear-gradient(155deg, #2b3257 0%, #1a1a2e 60%, #121223 100%);
+    color: #fff;
+  }
+  .head h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: .5px; }
+  .head p { margin: 6px 0 0; font-size: 12px; color: rgba(255,255,255,.6); }
+
+  .stage { width: 100%; display: flex; justify-content: center; padding: 18px 0 8px; }
+  .phone {
+    position: relative; width: 375px; height: 720px; flex: none;
+    border: 9px solid #1a1a2e; border-radius: 42px; overflow: hidden;
+    background: #FCFCF8; box-shadow: 0 18px 46px rgba(26,26,46,.22);
+  }
+  .notch {
+    position: absolute; z-index: 3; top: 0; left: 50%; transform: translateX(-50%);
+    width: 130px; height: 22px; border-radius: 0 0 14px 14px; background: #1a1a2e;
+  }
+  .notch::after {
+    content: ""; position: absolute; right: 22px; top: 8px;
+    width: 6px; height: 6px; border-radius: 50%; background: #3a4a68;
+  }
+  #screen { width: 100%; height: 100%; border: 0; display: block; background: #FCFCF8; }
+
+  .nav {
+    width: min(100%, 430px); display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px 4px;
+  }
+  .nav button {
+    flex: none; width: 42px; height: 42px; border: 1px solid #e2e2d8; border-radius: 50%;
+    background: #fff; color: #1a1a2e; font-size: 20px; line-height: 1; cursor: pointer;
+  }
+  .nav button:active { background: #ecfdf5; }
+  .counter { flex: 1; text-align: center; font-size: 13px; color: #5b5b6b; }
+  .counter b { color: #059669; font-size: 15px; }
+
+  .tabs {
+    width: 100%; padding: 6px 0 26px; overflow-x: auto; white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    display: inline-block; margin: 0 5px; padding: 9px 15px; border-radius: 999px;
+    border: 1px solid #e2e2d8; background: #fff; color: #5b5b6b; font-size: 13px;
+    cursor: pointer;
+  }
+  .tab.on { border-color: #10B981; background: #10B981; color: #fff; font-weight: 700; }
+
+  .tip { width: min(100%, 430px); padding: 0 18px 30px; font-size: 12px; color: #9a9aa8; line-height: 1.7; }
+
+  @media (max-width: 460px) {
+    .stage { padding-top: 12px; }
+    .phone {
+      transform-origin: top center;
+      transform: scale(calc((100vw - 28px) / 393));
+      margin-bottom: calc((393 - (100vw - 28px)) * 1.833px / 393);
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="head">
+    <h1>星链 · 小程序界面预览</h1>
+    <p>点下面的标签切换页面，左右箭头也能翻</p>
+  </div>
+
+  <div class="stage">
+    <div class="phone">
+      <div class="notch"></div>
+      <iframe id="screen" title="小程序页面"></iframe>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button id="prev" aria-label="上一页">‹</button>
+    <div class="counter"><b id="cur">1</b> / <span id="total">15</span></div>
+    <button id="next" aria-label="下一页">›</button>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="tip">这里展示的是小程序各页面的真实界面效果。想使用完整功能（上传、下载、数据同步），请打开资料广场网页版。</div>
+
+<script>
+  var PAGES = [
+    { label: '首页',        file: 'p13.html' },
+    { label: '首页·细分',   file: 'p4.html' },
+    { label: '我的',        file: 'p10.html' },
+    { label: '编辑资料',    file: 'p7.html' },
+    { label: '资料详情',    file: 'p12.html' },
+    { label: '上传',        file: 'p11.html' },
+    { label: '上传·分类',   file: 'p6.html' },
+    { label: '上传·图片',   file: 'p2.html' },
+    { label: '上传·未选',   file: 'p14.html' },
+    { label: '申请分类',    file: 'p5.html' },
+    { label: '登录·邮箱',   file: 'p1.html' },
+    { label: '登录·微信',   file: 'p8.html' },
+    { label: '已登录',      file: 'p9.html' },
+    { label: '详情·图片',   file: 'p3.html' },
+    { label: '我的·未登录', file: 'p15.html' }
+  ];
+
+  var idx = 0;
+  var screen = document.getElementById('screen');
+  var tabs = document.getElementById('tabs');
+  // 平台要求所有子页面都带 sharecode，否则返回「链接不完整」
+  var sc = new URLSearchParams(location.search).get('sharecode') || 'CLPGWIEOQR';
+
+  PAGES.forEach(function (p, i) {
+    var b = document.createElement('button');
+    b.className = 'tab' + (i === 0 ? ' on' : '');
+    b.textContent = p.label;
+    b.addEventListener('click', function () { show(i); });
+    tabs.appendChild(b);
+  });
+  document.getElementById('total').textContent = PAGES.length;
+
+  function show(i) {
+    idx = (i + PAGES.length) % PAGES.length;
+    screen.src = 'screens/' + encodeURIComponent(PAGES[idx].file) + '?sharecode=' + encodeURIComponent(sc);
+    document.getElementById('cur').textContent = idx + 1;
+    Array.prototype.forEach.call(tabs.children, function (b, j) {
+      b.className = 'tab' + (j === idx ? ' on' : '');
+      if (j === idx) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    });
+  }
+
+  document.getElementById('prev').addEventListener('click', function () { show(idx - 1); });
+  document.getElementById('next').addEventListener('click', function () { show(idx + 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') show(idx - 1);
+    if (e.key === 'ArrowRight') show(idx + 1);
+  });
+
+  show(0);
+</script>
+</body>
+</html>

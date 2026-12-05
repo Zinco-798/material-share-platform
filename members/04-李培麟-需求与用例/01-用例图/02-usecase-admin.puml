@@ -1,0 +1,49 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+left to right direction
+skinparam nodesep 14
+skinparam ranksep 34
+skinparam usecase {
+  BackgroundColor #FFFBEB
+  BorderColor #D97706
+  ArrowColor #B45309
+  FontColor #0F172A
+  FontSize 13
+}
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #D97706
+  FontColor #0F172A
+  FontSize 13
+}
+skinparam rectangle {
+  BorderColor #B45309
+  BackgroundColor #FFFDF6
+  FontColor #0F172A
+}
+actor "管理员" as A
+actor "云存储" as FS <<外部系统>>
+
+rectangle "星链 Link 资料共享平台 · 管理端" {
+  usecase "登录后台" as U1
+  usecase "查看数据总览" as U2
+  usecase "上传资料并发布" as U3
+  usecase "编辑资料" as U4
+  usecase "下架资料" as U5
+  usecase "重新上架" as U6
+  usecase "审核分类申请" as U7
+  usecase "维护分类体系" as U8
+  usecase "检索资料库" as U9
+}
+
+A --> U1
+A --> U2
+A --> U3
+A --> U4
+A --> U9
+A --> U7
+A --> U8
+U5 ..> U6 : <<extend>>
+U3 ..> FS : <<include>>
+@enduml

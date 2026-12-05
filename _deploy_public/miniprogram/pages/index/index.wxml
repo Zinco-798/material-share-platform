@@ -1,0 +1,153 @@
+<view class="page">
+
+  <!-- ===== 顶部封面 ===== -->
+  <view class="hero">
+    <view class="glow g1"></view>
+    <view class="glow g2"></view>
+
+    <view class="deco">
+      <view class="sheet s3"></view>
+      <view class="sheet s2"></view>
+      <view class="sheet s1">
+        <text class="s1-t">PDF</text>
+      </view>
+    </view>
+
+    <view class="badge">
+      <text class="badge-dot"></text>
+      <text>星链 · 课程资料</text>
+    </view>
+    <text class="hero-title first">找资料，</text>
+    <text class="hero-title">快一步</text>
+    <text class="hero-sub">课件、笔记、真题都在这里，登录后即可上传下载</text>
+
+    <view class="hstats">
+      <view class="hs">
+        <text class="hs-n">{{total}}</text>
+        <text class="hs-k">份资料</text>
+      </view>
+      <view class="hs-line"></view>
+      <view class="hs">
+        <text class="hs-n">{{catCount}}</text>
+        <text class="hs-k">个分类</text>
+      </view>
+      <view class="hs-line"></view>
+      <view class="hs">
+        <text class="hs-n">{{dlTotal}}</text>
+        <text class="hs-k">次下载</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 搜索 + 分类 ===== -->
+  <view class="panel search-panel">
+    <view class="searchbar">
+      <image class="sb-ico" src="/images/icons/search.png" mode="aspectFit" />
+      <input class="sb-input" placeholder="搜标题、科目或文件名" placeholder-class="sb-ph"
+             value="{{keyword}}" bindinput="onKeyword" confirm-type="search" />
+      <view class="sb-clear" wx:if="{{keyword}}" bindtap="clearKeyword">
+        <text class="sb-x">×</text>
+      </view>
+    </view>
+
+    <view class="cats-wrap">
+      <scroll-view class="cats" scroll-x="true" show-scrollbar="{{false}}">
+        <view class="cat {{subjectIndex == index ? 'on' : ''}}"
+              wx:for="{{subjects}}" wx:key="*this"
+              data-i="{{index}}" bindtap="onSubject">{{item}}</view>
+      </scroll-view>
+    </view>
+
+    <!-- 选中某门课后，再给一层细分 -->
+    <view class="cats-wrap subs-wrap" wx:if="{{subs.length}}">
+      <scroll-view class="cats subs" scroll-x="true" show-scrollbar="{{false}}"
+                   scroll-into-view="{{subAnchor}}" scroll-with-animation="{{true}}">
+        <view id="sub-all" class="sub {{sub === '' ? 'on' : ''}}" data-s="" bindtap="onSub">全部细分类</view>
+        <view id="sub-{{index}}" class="sub {{sub === item ? 'on' : ''}}"
+              wx:for="{{subs}}" wx:key="*this"
+              data-s="{{item}}" data-i="{{index}}" bindtap="onSub">{{item}}</view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- ===== 快捷入口 ===== -->
+  <view class="quick">
+    <view class="q" bindtap="goUpload" hover-class="q-hover">
+      <view class="q-ico up"><image src="/images/icons/upload.png" mode="aspectFit" /></view>
+      <view class="q-txt">
+        <text class="q-t1">上传资料</text>
+        <text class="q-t2">分享给同学</text>
+      </view>
+    </view>
+    <view class="q" bindtap="goMine" hover-class="q-hover">
+      <view class="q-ico list"><image src="/images/icons/list.png" mode="aspectFit" /></view>
+      <view class="q-txt">
+        <text class="q-t1">我的资料</text>
+        <text class="q-t2">管理已上传</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 列表标题 ===== -->
+  <view class="list-head">
+    <text class="lh-t">资料广场</text>
+    <view class="sort-switch">
+      <text class="ss-btn {{sortMode === 'latest' ? 'on' : ''}}" data-mode="latest" bindtap="onSortMode">最新</text>
+      <text class="ss-btn {{sortMode === 'hot' ? 'on' : ''}}" data-mode="hot" bindtap="onSortMode">🔥 热度</text>
+    </view>
+  </view>
+  <view class="lh-count" wx:if="{{keyword || subjectIndex > 0 || sub}}">筛选出 {{rows.length}} 份</view>
+
+  <!-- ===== 加载骨架 ===== -->
+  <block wx:if="{{viewState === 'loading'}}">
+    <view class="sk" wx:for="{{[1,2,3]}}" wx:key="*this">
+      <view class="sk-ico"></view>
+      <view class="sk-main">
+        <view class="sk-line w1"></view>
+        <view class="sk-line w2"></view>
+        <view class="sk-line w3"></view>
+      </view>
+    </view>
+  </block>
+
+  <!-- ===== 出错 ===== -->
+  <view class="panel state" wx:elif="{{viewState === 'error'}}">
+    <view class="st-ico bad">!</view>
+    <text class="st-t">加载失败</text>
+    <text class="st-d">{{errorText}}</text>
+    <view class="st-btn" bindtap="load">重新加载</view>
+  </view>
+
+  <!-- ===== 空 ===== -->
+  <view class="panel state" wx:elif="{{rows.length === 0}}">
+    <view class="st-ico">∅</view>
+    <text class="st-t">没有找到匹配的资料</text>
+    <text class="st-d">换个关键词，或者上传第一份资料试试</text>
+    <view class="st-btn" bindtap="goUpload">上传一份</view>
+  </view>
+
+  <!-- ===== 资料卡列表 ===== -->
+  <view wx:else>
+    <view class="offline-tip" wx:if="{{offline}}">当前展示本地缓存资料，联网后自动更新</view>
+    <view class="it" wx:for="{{rows}}" wx:key="id" data-id="{{item.id}}"
+          bindtap="openDetail" hover-class="it-hover">
+      <view class="it-top">
+        <view class="ft {{item.extClass}}">
+          <text class="ft-t">{{item.extText}}</text>
+        </view>
+        <view class="it-main">
+          <text class="it-title">{{item.title}}</text>
+          <text class="it-desc" wx:if="{{item.description}}">{{item.description}}</text>
+        </view>
+      </view>
+      <view class="it-foot">
+        <text class="chip">{{item.subject || '未分类'}}</text>
+        <text class="chip mut">{{item.sizeText}}</text>
+        <text class="it-time">{{item.dateText}}</text>
+        <text class="it-dl">↓ {{item.downloads || 0}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="tail" wx:if="{{rows.length > 0}}">— 已经到底了 —</view>
+</view>

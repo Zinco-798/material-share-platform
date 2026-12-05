@@ -1,0 +1,18 @@
+星链 Link 学习资料共享平台 · 小组分工交付包
+学号 24130427100454 ｜ 统本软件工程 2406 班 ｜ 2026 年 12 月
+
+仓库地址：https://gitee.com/jiu-miovo/material-share-platform
+线上地址：https://material-share-mini.app.workbuddy.host/home.html?sharecode=CLPGWIEOQR
+
+成员：李培麟
+角色：需求分析员
+分工：参与者与用例识别、用例图与用例规约（工作量 17%）
+
+本包内容
+01-用例图/     学生端用例图、管理端用例图（.puml 源文件 + .png 导出图）
+02-需求与用例说明.md
+
+说明
+- 用例图用 PlantUML 编写，改完执行：
+  java -jar plantuml.jar -charset UTF-8 *.puml
+- 说明文档列出两类参与者、10 个功能模块、3 个核心用例规约（检索、上传、审核分类）。

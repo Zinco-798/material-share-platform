@@ -1,0 +1,166 @@
+<view class="lg">
+
+  <!-- ===== 品牌头 ===== -->
+  <view class="brand">
+    <view class="bg-glow"></view>
+    <view class="logo">
+      <image class="logo-img" src="/images/logo.png" mode="aspectFit" />
+    </view>
+    <text class="b-name">星链</text>
+    <text class="b-sub">课程资料共享 · 和网页版同一套账号</text>
+  </view>
+
+  <!-- ===== 已登录 ===== -->
+  <view class="sheet" wx:if="{{user}}">
+    <view class="acc">
+      <view class="ava">
+        <image class="ava-img" wx:if="{{user.avatarUrl}}" src="{{user.avatarUrl}}" mode="aspectFill" />
+        <text class="ava-t" wx:else>{{user.initial}}</text>
+      </view>
+      <view class="acc-main">
+        <text class="acc-name">{{user.displayName}}</text>
+        <text class="acc-mail">{{user.displaySub}}</text>
+      </view>
+      <view class="acc-badge">{{user.viaWechat ? '微信登录' : '已登录'}}</view>
+    </view>
+
+    <view class="acc-line"></view>
+
+    <view class="acc-row" bindtap="goSettings">
+      <text class="ar-t">编辑资料</text>
+      <text class="ar-x">›</text>
+    </view>
+    <view class="acc-row" bindtap="goMine">
+      <text class="ar-t">我的资料</text>
+      <text class="ar-x">›</text>
+    </view>
+    <view class="acc-row" bindtap="goUpload">
+      <text class="ar-t">上传新资料</text>
+      <text class="ar-x">›</text>
+    </view>
+    <view class="acc-row" bindtap="logout">
+      <text class="ar-t danger">退出登录</text>
+      <text class="ar-x">›</text>
+    </view>
+
+    <view class="acc-tip">
+      <text>这个账号在网页版也能登录，资料是同一份</text>
+    </view>
+  </view>
+
+  <!-- ===== 登录卡 ===== -->
+  <view class="sheet" wx:elif="{{!checking}}">
+
+    <!-- 分段控件 -->
+    <view class="seg">
+      <view class="seg-thumb" style="transform:translateX({{tab === 'mail' ? 0 : 100}}%)"></view>
+      <view class="seg-i {{tab === 'mail' ? 'on' : ''}}" data-tab="mail" bindtap="switchTab">
+        <text>邮箱验证码</text>
+      </view>
+      <view class="seg-i {{tab === 'wx' ? 'on' : ''}}" data-tab="wx" bindtap="switchTab">
+        <text>微信登录</text>
+      </view>
+    </view>
+
+    <!-- ---------- 邮箱 ---------- -->
+    <block wx:if="{{tab === 'mail'}}">
+      <view class="fl">
+        <text class="fl-t">邮箱</text>
+        <view class="ib">
+          <input class="ib-in" type="text" value="{{email}}" placeholder="you@example.com"
+                 placeholder-class="ib-ph" bindinput="onEmail" confirm-type="done" />
+          <view class="ib-x" wx:if="{{email}}" bindtap="clearEmail">
+            <text>×</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="fl">
+        <text class="fl-t">验证码</text>
+        <view class="ib">
+          <input class="ib-in" type="number" maxlength="6" value="{{code}}" placeholder="6 位数字"
+                 placeholder-class="ib-ph" focus="{{focusCode}}" bindinput="onCode" />
+          <view class="ib-btn {{countdown > 0 || sending ? 'off' : ''}}" bindtap="sendCode">
+            <text>{{countdown > 0 ? countdown + 's' : (sending ? '发送中' : '获取验证码')}}</text>
+          </view>
+        </view>
+        <text class="fl-hint" wx:if="{{hint}}">{{hint}}</text>
+      </view>
+
+      <view class="fl" wx:if="{{isNew}}">
+        <view class="fl-head">
+          <text class="fl-t">昵称</text>
+          <text class="fl-opt">新用户填一下，别人看资料时显示</text>
+        </view>
+        <view class="ib">
+          <input class="ib-in" value="{{nickname}}" maxlength="12" placeholder="例如：小曹"
+                 placeholder-class="ib-ph" bindinput="onNick" />
+        </view>
+      </view>
+
+      <text class="lg-err" wx:if="{{errorText}}">{{errorText}}</text>
+
+      <view class="btn-main {{submitting ? 'off' : ''}}" bindtap="submit">
+        <text>{{submitting ? '正在登录…' : (isNew ? '注册并登录' : '登录')}}</text>
+      </view>
+
+      <view class="switch-line">
+        <text>{{isNew ? '这个邮箱还没注册，验证后自动建号' : '收不到邮件？检查垃圾箱，或稍后重发'}}</text>
+      </view>
+    </block>
+
+    <!-- ---------- 微信 ---------- -->
+    <block wx:else>
+      <view class="wx-hero">
+        <image class="wx-ico" src="/images/icons/wechat.png" mode="aspectFit" />
+        <text class="wx-t">微信一键登录</text>
+        <text class="wx-d">点头像和昵称，直接用你自己的微信资料</text>
+      </view>
+
+      <!-- 微信头像昵称：走官方授权组件，登录后自动带入 -->
+      <view class="wx-profile">
+        <button class="wx-ava" open-type="chooseAvatar" bindchooseavatar="onWxAvatar">
+          <image class="wx-ava-img" wx:if="{{wxAvatar}}" src="{{wxAvatar}}" mode="aspectFill" />
+          <text class="wx-ava-t" wx:else>＋</text>
+        </button>
+        <view class="wx-profile-main">
+          <text class="wx-p-t">微信头像</text>
+          <text class="wx-p-d">点头像选「使用微信头像」</text>
+        </view>
+      </view>
+
+      <view class="fl wx-nick">
+        <text class="fl-t">微信昵称</text>
+        <view class="ib">
+          <input class="ib-in" type="nickname" value="{{wxNick}}" maxlength="16"
+                 placeholder="点这里选「使用微信昵称」" placeholder-class="ib-ph" bindinput="onWxNick" />
+        </view>
+      </view>
+
+      <text class="lg-err" wx:if="{{errorText}}">{{errorText}}</text>
+
+      <view class="btn-wx {{wxBusy ? 'off' : ''}}" bindtap="wechatLogin">
+        <image class="bwx-ico" src="/images/icons/wechat.png" mode="aspectFit" />
+        <text>{{wxBusy ? '正在授权…' : '微信一键登录'}}</text>
+      </view>
+
+      <view class="switch-line" data-tab="mail" bindtap="switchTab">
+        <text class="lk">改用邮箱验证码登录 ›</text>
+      </view>
+    </block>
+
+    <!-- 协议 -->
+    <view class="agree" bindtap="toggleAgree">
+      <view class="cb {{agreed ? 'on' : ''}}">
+        <text wx:if="{{agreed}}">✓</text>
+      </view>
+      <text class="ag-t">我已阅读并同意</text>
+      <text class="ag-lk" catchtap="openAgreement">《用户协议》</text>
+      <text class="ag-t">和《隐私政策》</text>
+    </view>
+  </view>
+
+  <view class="foot" wx:if="{{!user && !checking}}">
+    <text>同一邮箱在网页版登录，看到的是同一份资料</text>
+  </view>
+</view>

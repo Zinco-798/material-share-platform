@@ -1,0 +1,44 @@
+<view class="set">
+
+  <!-- 头像 -->
+  <view class="hero">
+    <view class="hglow"></view>
+    <button class="ava ava-btn" wx:if="{{user && user.viaWechat}}" open-type="chooseAvatar" bindchooseavatar="onWxAvatar">
+      <image class="ava-img" wx:if="{{avatarUrl}}" src="{{avatarUrl}}" mode="aspectFill" />
+      <text class="ava-t" wx:else>{{initial}}</text>
+      <view class="cam">＋</view>
+    </button>
+    <view class="ava" wx:else bindtap="chooseAvatar">
+      <image class="ava-img" wx:if="{{avatarUrl}}" src="{{avatarUrl}}" mode="aspectFill" />
+      <text class="ava-t" wx:else>{{initial}}</text>
+      <view class="cam">＋</view>
+    </view>
+    <text class="hero-t">{{user && user.viaWechat ? '用微信头像' : '点头像换一张'}}</text>
+    <text class="hero-d" wx:if="{{user}}">{{user.viaWechat ? '微信登录账号' : '邮箱登录账号'}} · 资料可随时修改</text>
+    <text class="hero-clear" wx:if="{{avatarUrl}}" bindtap="clearAvatar">恢复默认头像</text>
+  </view>
+
+  <!-- 资料 -->
+  <view class="card">
+    <view class="fld">
+      <text class="lb">昵称</text>
+      <input class="in" wx:if="{{user && user.viaWechat}}" type="nickname" value="{{nickname}}" maxlength="16"
+             placeholder="点这里用微信昵称" placeholder-class="ph" bindinput="onNick" />
+      <input class="in" wx:else value="{{nickname}}" maxlength="16" placeholder="同学之间看到的名字"
+             placeholder-class="ph" bindinput="onNick" />
+    </view>
+    <view class="fld">
+      <text class="lb">邮箱号</text>
+      <input class="in" type="text" value="{{email}}" placeholder="you@example.com"
+             placeholder-class="ph" bindinput="onEmail" confirm-type="done" />
+    </view>
+    <text class="tip">邮箱号会显示在「我的」页，也用于和网页版使用同一份资料。</text>
+  </view>
+
+  <text class="err" wx:if="{{errorText}}">{{errorText}}</text>
+
+  <view class="save {{saving ? 'off' : ''}}" bindtap="save">
+    <text>{{saving ? '保存中…' : '保存修改'}}</text>
+  </view>
+
+</view>

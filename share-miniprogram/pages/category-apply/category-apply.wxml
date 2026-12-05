@@ -1,0 +1,82 @@
+<view class="ap">
+
+  <!-- 未登录 -->
+  <scroll-view class="ap-body" scroll-y="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}"
+               wx:if="{{!user && !checking}}">
+  <view class="guest">
+    <text class="g-t">登录后才能申请</text>
+    <text class="g-d">申请会记在你的账号下，方便管理员核对</text>
+    <view class="g-btn" bindtap="goLogin"><text>去登录</text></view>
+  </view>
+  </scroll-view>
+
+  <!-- 提交成功 -->
+  <block wx:elif="{{done}}">
+    <scroll-view class="ap-body" scroll-y="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+    <view class="done">
+      <view class="d-ico">✓</view>
+      <text class="d-t">申请已提交</text>
+      <text class="d-d">管理员审核通过后，这个分类会出现在资料广场的筛选里和上传页的选择器中，网页端也会同步。</text>
+      <view class="d-btn" bindtap="goBack"><text>返回上传页</text></view>
+      <view class="d-lk" bindtap="goApplyAgain"><text>再申请一个</text></view>
+    </view>
+    </scroll-view>
+  </block>
+
+  <!-- 表单 -->
+  <block wx:else>
+    <scroll-view class="ap-body" scroll-y="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+    <view class="head">
+      <view class="h-glow"></view>
+      <text class="h-t">申请新增分类</text>
+      <text class="h-d">课程改了、专题拆得更细，或者你想给某门课单独加一类，都可以提。审核通过后全端通用。</text>
+    </view>
+
+    <view class="card">
+      <view class="fl">
+        <text class="fl-t">分类名称</text>
+        <view class="ib">
+          <input class="ib-in" value="{{name}}" maxlength="20" placeholder="例如：编译原理"
+                 placeholder-class="ib-ph" bindinput="onName" />
+        </view>
+      </view>
+
+      <view class="fl">
+        <view class="fl-head">
+          <text class="fl-t">挂在哪门课下</text>
+          <text class="fl-opt">选「新增一级分类」就是新开一门课</text>
+        </view>
+        <view class="cats">
+          <view class="cat {{newLevel ? 'on' : ''}}" bindtap="pickNewLevel">新增一级分类</view>
+          <view class="cat {{!newLevel && subject === item ? 'on' : ''}}"
+                wx:for="{{subjects}}" wx:key="*this"
+                data-s="{{item}}" bindtap="pickSubject">{{item}}</view>
+        </view>
+      </view>
+
+      <view class="fl">
+        <view class="fl-head">
+          <text class="fl-t">说明</text>
+          <text class="fl-opt">选填，写清为什么要加这一类</text>
+        </view>
+        <view class="ta">
+          <textarea class="ta-in" value="{{note}}" maxlength="80"
+                    placeholder="例如：这学期新开的课，已经有 3 份实验报告没处放"
+                    placeholder-class="ib-ph" bindinput="onNote" auto-height />
+        </view>
+      </view>
+    </view>
+
+    </scroll-view>
+
+    <view class="ap-foot">
+      <text class="ap-err" wx:if="{{errorText}}">{{errorText}}</text>
+      <view class="btn-main {{submitting ? 'off' : ''}}" bindtap="submit">
+        <text>{{submitting ? '正在提交…' : '提交申请'}}</text>
+      </view>
+      <view class="tip">
+        <text>提交后进入管理员审核队列，通过前不会出现在分类里</text>
+      </view>
+    </view>
+  </block>
+</view>

@@ -1,0 +1,162 @@
+<view class="mn">
+
+  <!-- ===== 正在读登录态 ===== -->
+  <block wx:if="{{checking}}">
+    <view class="sk">
+      <view class="sk-line w1"></view>
+      <view class="sk-line w2"></view>
+    </view>
+  </block>
+
+  <!-- ===== 未登录 ===== -->
+  <block wx:elif="{{!user}}">
+    <view class="guest">
+      <view class="g-glow"></view>
+      <view class="g-ava">
+        <text class="g-ava-t">?</text>
+      </view>
+      <text class="g-t">还没登录</text>
+      <text class="g-d">登录后可以上传资料，也能管理自己发过的内容</text>
+      <view class="g-btn" bindtap="goLogin">
+        <text>去登录</text>
+      </view>
+      <view class="g-lk" bindtap="goSquare">
+        <text>先逛逛资料广场 ›</text>
+      </view>
+    </view>
+
+    <view class="perks">
+      <view class="perk">
+        <view class="p-ico"><image src="/images/icons/upload.png" mode="aspectFit" /></view>
+        <view class="p-txt">
+          <text class="p-t">上传资料</text>
+          <text class="p-d">课件、笔记、真题直接传，同学在广场就能搜到</text>
+        </view>
+      </view>
+      <view class="perk">
+        <view class="p-ico"><image src="/images/icons/list.png" mode="aspectFit" /></view>
+        <view class="p-txt">
+          <text class="p-t">管理已上传</text>
+          <text class="p-d">随时下架、重新上架，或者直接删掉</text>
+        </view>
+      </view>
+      <view class="perk">
+        <view class="p-ico"><image src="/images/icons/sync.png" mode="aspectFit" /></view>
+        <view class="p-txt">
+          <text class="p-t">和网页版同步</text>
+          <text class="p-d">同一邮箱登录，看到的是同一批资料</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- ===== 已登录 ===== -->
+  <block wx:else>
+    <!-- 账号卡 -->
+    <view class="me">
+      <view class="m-glow"></view>
+      <view class="m-top">
+        <view class="m-ava">
+          <image class="m-ava-img" wx:if="{{user.avatarUrl}}" src="{{user.avatarUrl}}" mode="aspectFill" />
+          <text class="m-ava-t" wx:else>{{user.initial}}</text>
+        </view>
+        <view class="m-main">
+          <text class="m-name">{{user.displayName}}</text>
+          <text class="m-mail">{{user.displaySub}}</text>
+        </view>
+        <view class="m-acts">
+          <view class="m-set" bindtap="goAccount">
+            <text>账号</text>
+          </view>
+          <view class="m-set strong" bindtap="goSettings">
+            <text>设置</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="m-stats">
+        <view class="ms">
+          <text class="ms-n">{{stats.count}}</text>
+          <text class="ms-k">我上传</text>
+        </view>
+        <view class="ms-line"></view>
+        <view class="ms">
+          <text class="ms-n">{{stats.online}}</text>
+          <text class="ms-k">在架</text>
+        </view>
+        <view class="ms-line"></view>
+        <view class="ms">
+          <text class="ms-n">{{stats.downloads}}</text>
+          <text class="ms-k">总下载</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 列表头 -->
+    <view class="list-head">
+      <text class="lh-t">我上传的资料</text>
+      <view class="lh-acts">
+        <text class="lh-a ghost" bindtap="goGuestbook">留言板</text>
+        <text class="lh-a ghost" bindtap="goApplyCategory">申请分类</text>
+        <text class="lh-a" bindtap="goUpload">+ 新增</text>
+      </view>
+    </view>
+
+    <!-- 骨架 -->
+    <block wx:if="{{viewState === 'loading'}}">
+      <view class="sk" wx:for="{{[1,2]}}" wx:key="*this">
+        <view class="sk-line w1"></view>
+        <view class="sk-line w2"></view>
+      </view>
+    </block>
+
+    <!-- 出错 -->
+    <view class="panel state" wx:elif="{{viewState === 'error'}}">
+      <view class="st-ico bad">!</view>
+      <text class="st-t">没加载出来</text>
+      <text class="st-d">{{errorText}}</text>
+      <view class="st-btn" bindtap="refresh">重试</view>
+    </view>
+
+    <!-- 空 -->
+    <view class="panel state" wx:elif="{{rows.length === 0}}">
+      <view class="st-ico">＋</view>
+      <text class="st-t">还没有上传过资料</text>
+      <text class="st-d">把你的课件、笔记传上来，同学就能搜到</text>
+      <view class="st-btn" bindtap="goUpload">上传第一份</view>
+    </view>
+
+    <!-- 我的资料卡 -->
+    <view wx:else>
+      <view class="it" wx:for="{{rows}}" wx:key="id">
+        <view class="it-top" data-id="{{item.id}}" bindtap="openDetail" hover-class="it-hover">
+          <view class="ft {{item.extClass}}">
+            <text class="ft-t">{{item.extText}}</text>
+          </view>
+          <view class="it-main">
+            <text class="it-title">{{item.title}}</text>
+            <view class="it-row">
+              <text class="chip">{{item.subject || '未分类'}}</text>
+              <text class="chip mut">{{item.sizeText}}</text>
+              <text class="chip {{item.online ? 'live' : 'off'}}">{{item.online ? '在架' : '已下架'}}</text>
+            </view>
+            <text class="it-time">{{item.timeText}} · 下载 {{item.downloads || 0}}</text>
+          </view>
+        </view>
+        <view class="it-act">
+          <view class="act" data-id="{{item.id}}" bindtap="openDetail">
+            <text>查看</text>
+          </view>
+          <view class="act" data-id="{{item.id}}" bindtap="toggleStatus">
+            <text>{{item.online ? '下架' : '上架'}}</text>
+          </view>
+          <view class="act danger" data-id="{{item.id}}" bindtap="remove">
+            <text>删除</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <text class="mn-err" wx:if="{{errorText}}">{{errorText}}</text>
+  </block>
+</view>

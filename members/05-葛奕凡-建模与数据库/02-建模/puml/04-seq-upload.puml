@@ -1,0 +1,36 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #0E7490
+  ActorBorderColor #0891B2
+  LifeLineBorderColor #B6C2CF
+  LifeLineBackgroundColor #F4FAFC
+  ParticipantBorderColor #0891B2
+  ParticipantBackgroundColor #ECFEFF
+  FontColor #0F172A
+  FontSize 12
+}
+autonumber
+actor "管理员" as A
+participant "管理端页面\nadmin.html" as UI
+participant "文件组件\nblobby.js" as FB
+participant "云数据库\nshare_file_blobs" as DB
+participant "云数据库\nshare_materials" as MB
+
+A -> UI : 选择文件并填写标题、课程
+UI -> FB : put(file)
+FB -> FB : FileReader 转 base64
+FB -> DB : insert{file_key, content, content_type}
+DB --> FB : 写入成功
+FB --> UI : 返回 fileKey
+UI -> MB : insert{status='APPROVED', file_path='blobdb:'+fileKey}
+alt 写入成功
+  MB --> UI : 新资料记录
+  UI --> A : 提示“已发布”，跳转资料库
+else 写入失败
+  MB --> UI : error
+  UI -> FB : drop(fileKey) 回滚文件
+  UI --> A : 提示失败原因
+end
+@enduml

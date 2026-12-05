@@ -1,0 +1,64 @@
+<view class="gb">
+
+  <!-- 说明条 -->
+  <view class="tip">
+    <text class="tip-t">提个醒</text>
+    <text class="tip-d">找不到资料、发现内容有问题、想推荐好资源，都可以写在这儿。管理员会逐条看，处理完会标状态。</text>
+  </view>
+
+  <!-- 发布 -->
+  <view class="post">
+    <view class="post-top">
+      <input class="ipt name" value="{{name}}" bindinput="onName" maxlength="12" placeholder="你的昵称（会记住）" />
+      <picker range="{{kinds}}" value="{{kindIndex}}" bindchange="onKind">
+        <view class="ipt pick">{{kinds[kindIndex]}}</view>
+      </picker>
+    </view>
+    <textarea class="ta" value="{{text}}" bindinput="onText" maxlength="300"
+      placeholder="想说什么？例如：希望补充离散数学期末真题；实验七的 LRU 结果缺失……" />
+    <view class="post-bar">
+      <text class="count">{{len}}/300</text>
+      <view class="send {{sending ? 'off' : ''}}" bindtap="submit">{{sending ? '发布中…' : '发布留言'}}</view>
+    </view>
+  </view>
+
+  <!-- 筛选 -->
+  <view class="tabs">
+    <view class="tg">
+      <view class="t {{status === 'ALL' ? 'on' : ''}}" data-v="ALL" bindtap="onStatus">全部</view>
+      <view class="t {{status === 'PENDING' ? 'on' : ''}}" data-v="PENDING" bindtap="onStatus">待解决</view>
+      <view class="t {{status === 'SOLVED' ? 'on' : ''}}" data-v="SOLVED" bindtap="onStatus">已解决</view>
+      <view class="t {{status === 'REJECTED' ? 'on' : ''}}" data-v="REJECTED" bindtap="onStatus">已驳回</view>
+    </view>
+    <view class="tg">
+      <view class="t {{sort === 'new' ? 'on' : ''}}" data-v="new" bindtap="onSort">最新</view>
+      <view class="t {{sort === 'hot' ? 'on' : ''}}" data-v="hot" bindtap="onSort">最热</view>
+    </view>
+  </view>
+
+  <!-- 列表 -->
+  <view wx:if="{{loading}}" class="empty">加载中…</view>
+  <view wx:elif="{{error}}" class="empty">{{error}}</view>
+  <view wx:elif="{{!view.length}}" class="empty">这里还没有留言</view>
+
+  <view wx:else class="list">
+    <view class="item" wx:for="{{view}}" wx:key="id">
+      <view class="it-top">
+        <view class="ava">{{item.initial}}</view>
+        <text class="nm">{{item.author || '匿名'}}</text>
+        <text class="tm">{{item.timeText}}</text>
+        <text class="st {{item.statusClass}}">{{item.statusText}}</text>
+      </view>
+      <text class="body">{{item.content}}</text>
+      <view wx:if="{{item.reply}}" class="reply">管理员回复：{{item.reply}}</view>
+      <view class="it-foot">
+        <text class="kd">{{item.kind || '建议'}}</text>
+        <view class="like" data-id="{{item.id}}" bindtap="like">
+          <text class="heart">♡</text>
+          <text>{{item.likes || 0}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+</view>

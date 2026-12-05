@@ -1,0 +1,21 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #ECFEFF
+  BorderColor #0891B2
+  ArrowColor #0E7490
+  FontColor #0F172A
+  FontSize 13
+}
+[*] --> 待审核 : 学生上传
+待审核 : status = PENDING
+待审核 --> 已发布 : 管理员审核通过
+待审核 --> 已驳回 : 管理员驳回
+已驳回 : status = REJECTED
+已驳回 --> [*]
+已发布 : status = APPROVED
+已发布 --> 已下架 : 管理员下架
+已下架 : status = HIDDEN
+已下架 --> 已发布 : 重新上架
+@enduml

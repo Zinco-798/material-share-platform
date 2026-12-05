@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星链 Link · 知识库</title>
+<style>
+/* ===== 多主题（默认不设 data-theme = 星链原版青蓝） ===== */
+:root{
+  --w:255,255,255; --lime-rgb:34,211,238; --lime-2:#7dd3fc;
+  --bg-deep:#071a33; --bg-soft:var(--bg-soft);
+}
+html[data-theme="light"]{--nav-bg:rgba(255,255,255,.88);--w:15,23,42;--lime-rgb:8,145,178;--lime:#0891b2;--lime-d:#0e7490;--lime-dd:#155e75;--lime-2:#38bdf8;
+ --bg:#f7f9fc;--bg-deep:#ffffff;--bg-soft:#eef2f7;--ink:#0f172a;--ink2:#1e293b;--muted:#5b6b80;
+ --line:rgba(15,23,42,.13);--surface:rgba(15,23,42,.04);--shadow:0 14px 40px rgba(15,23,42,.10);--shadow-h:0 18px 52px rgba(15,23,42,.14)}
+html[data-theme="dark"]{--nav-bg:rgba(11,18,32,.88);--w:255,255,255;--lime-rgb:34,211,238;--lime:#22d3ee;--lime-d:#06b6d4;--lime-dd:#0891b2;--lime-2:#7dd3fc;
+ --bg:#0f172a;--bg-deep:#0b1220;--bg-soft:#1a2338;--ink:#f3f4f6;--ink2:#e5e7eb;--muted:#9ca3af;
+ --line:rgba(255,255,255,.14);--surface:rgba(255,255,255,.055)}
+html[data-theme="sepia"]{--nav-bg:rgba(245,230,200,.92);--w:74,55,40;--lime-rgb:139,90,43;--lime:#8B5A2B;--lime-d:#6B4520;--lime-dd:#5C3A1A;--lime-2:#B5895A;
+ --bg:#F5E6C8;--bg-deep:#EDE0C0;--bg-soft:#E0D2B0;--ink:#4A3728;--ink2:#5C4733;--muted:#8A7A6A;
+ --line:rgba(74,55,40,.16);--surface:rgba(74,55,40,.05);--shadow:0 14px 40px rgba(74,55,40,.10)}
+html[data-theme="ocean"]{--nav-bg:rgba(240,249,255,.92);--w:12,74,110;--lime-rgb:14,165,233;--lime:#0EA5E9;--lime-d:#0284C7;--lime-dd:#0369A1;--lime-2:#38BDF8;
+ --bg:#F0F9FF;--bg-deep:#E0F2FE;--bg-soft:#BAE6FD;--ink:#0C4A6E;--ink2:#075985;--muted:#64748B;
+ --line:rgba(12,74,110,.14);--surface:rgba(12,74,110,.045)}
+html[data-theme="forest"]{--nav-bg:rgba(240,253,244,.92);--w:20,83,45;--lime-rgb:22,163,74;--lime:#16A34A;--lime-d:#15803D;--lime-dd:#166534;--lime-2:#4ADE80;
+ --bg:#F0FDF4;--bg-deep:#DCFCE7;--bg-soft:#BBF7D0;--ink:#14532D;--ink2:#166534;--muted:#6B7280;
+ --line:rgba(20,83,45,.14);--surface:rgba(20,83,45,.045)}
+html[data-theme="nord"]{--nav-bg:rgba(236,239,244,.92);--w:46,52,64;--lime-rgb:94,129,172;--lime:#5E81AC;--lime-d:#4C6E94;--lime-dd:#3B5A7A;--lime-2:#81A1C1;
+ --bg:#ECEFF4;--bg-deep:#E5E9F0;--bg-soft:#D8DEE9;--ink:#2E3440;--ink2:#3B4252;--muted:#6B7280;
+ --line:rgba(46,52,64,.14);--surface:rgba(46,52,64,.045)}
+html[data-theme="rose"]{--nav-bg:rgba(255,245,247,.92);--w:123,59,82;--lime-rgb:232,90,124;--lime:#E85A7C;--lime-d:#D14A6A;--lime-dd:#B93B5A;--lime-2:#FFB3C6;
+ --bg:#FFF5F7;--bg-deep:#FFEBF0;--bg-soft:#FFD6E0;--ink:#7B3B52;--ink2:#A96B82;--muted:#C49AA8;
+ --line:rgba(123,59,82,.14);--surface:rgba(123,59,82,.045)}
+html[data-theme="cyberpunk"]{--nav-bg:rgba(10,0,20,.88);--w:255,255,255;--lime-rgb:255,0,255;--lime:#FF00FF;--lime-d:#D600D6;--lime-dd:#B000B0;--lime-2:#00FFFF;
+ --bg:#0a0014;--bg-deep:#05000a;--bg-soft:#1a0033;--ink:#f0e6ff;--ink2:#d9c6ff;--muted:#a78bfa;
+ --line:rgba(255,255,255,.16);--surface:rgba(255,255,255,.06)}
+html[data-theme="terminal"]{--nav-bg:rgba(5,8,5,.90);--w:200,255,200;--lime-rgb:0,255,65;--lime:#00FF41;--lime-d:#00CC33;--lime-dd:#009926;--lime-2:#7CFF9E;
+ --bg:#0a0f0a;--bg-deep:#050805;--bg-soft:#111a11;--ink:#d4ffd4;--ink2:#b8f0b8;--muted:#5c8a5c;
+ --line:rgba(0,255,65,.15);--surface:rgba(0,255,65,.05)}
+html[data-theme="volcano"]{--nav-bg:rgba(15,5,3,.90);--w:255,232,221;--lime-rgb:255,69,0;--lime:#FF4500;--lime-d:#E03D00;--lime-dd:#B83000;--lime-2:#FF8C42;
+ --bg:#1a0a05;--bg-deep:#0f0503;--bg-soft:#2e1008;--ink:#ffe8dd;--ink2:#f5c9b5;--muted:#c98a72;
+ --line:rgba(255,232,221,.15);--surface:rgba(255,232,221,.055)}
+
+:root{--green:var(--lime);--green-d:var(--lime-d);--green-dd:var(--lime-dd);--soft:rgba(var(--lime-rgb),.14);--ink:#f3f4f6;--ink2:#e5e7eb;
+ --muted:#a8b6cc;--line:rgba(var(--w),.14);--bg:#0a2540;--surface:rgba(var(--w),.055);--shadow:0 14px 40px rgba(15,23,42,.06);
+ --shadow-h:0 18px 52px rgba(15,23,42,.11)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;min-height:100vh;
+ font:15px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{width:100%;max-width:1500px;margin:0 auto;padding:0 24px;box-sizing:border-box}
+
+.nav{position:sticky;top:0;z-index:50;background:var(--nav-bg);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav .wrap{height:62px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:16px;letter-spacing:-.02em}
+.mark{width:32px;height:32px;border-radius:10px;flex-shrink:0;display:block;
+ background:rgba(var(--w),.07) url('logo.png') center/100% 100% no-repeat;box-shadow:0 6px 16px rgba(var(--lime-rgb),.28)}
+.menu{display:flex;gap:4px;margin-left:18px}
+.menu a{padding:7px 12px;border-radius:9px;color:var(--muted);font-size:14px;font-weight:600}
+.menu a:hover{background:var(--soft);color:var(--green-dd)}
+.menu a.on{color:var(--ink);background:rgba(var(--w),.09)}
+.nav-r{margin-left:auto;display:flex;gap:8px}
+.pill{padding:8px 16px;border-radius:999px;font-size:13.5px;font-weight:800;border:1px solid var(--line);background:rgba(var(--w),.07)}
+.pill.solid{background:var(--lime);color:#082f49;border-color:var(--lime)}
+
+.hero{padding:40px 0 8px}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:rgba(var(--w),.07);
+ border:1px solid var(--line);font-size:13px;font-weight:800;color:#0e7490}
+.hero .kicker i{width:7px;height:7px;border-radius:50%;background:var(--green)}
+h1{font-size:clamp(1.9rem,3.4vw,2.7rem);letter-spacing:-.045em;font-weight:900;margin:14px 0 8px}
+.hero p{color:var(--muted);margin:0 0 22px;font-size:15px;max-width:640px}
+.search{display:flex;gap:8px;padding:7px;background:rgba(var(--w),.07);border:1px solid var(--line);border-radius:20px;
+ box-shadow:var(--shadow);max-width:600px}
+.search input{flex:1;border:0;outline:0;background:transparent;font:inherit;font-size:15.5px;padding:11px 15px}
+.search button{flex:none;border:0;cursor:pointer;padding:11px 22px;border-radius:14px;font:inherit;font-weight:800;
+ background:var(--lime);color:#082f49;display:flex;align-items:center;gap:7px}
+.search button:hover{background:#1f2937}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:22px 0 6px}
+.chip{padding:8px 15px;border-radius:999px;background:rgba(var(--w),.07);border:1px solid var(--line);font-size:13.5px;
+ font-weight:700;color:var(--ink2);cursor:pointer;transition:.2s}
+.chip:hover{border-color:var(--lime);color:var(--green-dd);background:var(--soft)}
+.chip.on{background:var(--lime);color:#082f49;border-color:var(--lime)}
+.chip b{font-weight:800;opacity:.55;margin-left:5px;font-size:12px}
+
+.main{padding:14px 0 56px;flex:1}
+.stat-line{color:var(--muted);font-size:13px;margin:6px 0 16px}
+.stat-line b{color:var(--green-dd)}
+.tool-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-4px 0 16px}
+.export{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;padding:10px 18px;border-radius:12px;
+ font:inherit;font-size:13.5px;font-weight:800;color:var(--ink);background:var(--lime-dd);box-shadow:0 8px 20px rgba(var(--lime-rgb),.22)}
+.export:hover{background:var(--green-dd)}
+.export[hidden]{display:none}
+.export-tip{font-size:12.5px;color:var(--muted)}
+.export-tip a{color:var(--green-dd);font-weight:800}
+
+.topic{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px 22px;
+ box-shadow:var(--shadow);margin-bottom:14px;scroll-margin-top:80px;transition:.25s}
+.topic:hover{box-shadow:var(--shadow-h)}
+.topic.flash{animation:flash 2.4s ease}
+@keyframes flash{0%,60%{box-shadow:0 0 0 3px rgba(var(--lime-rgb),.35),var(--shadow-h)}100%{box-shadow:var(--shadow)}}
+.topic .h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.topic .h b{font-size:16.5px;font-weight:900;letter-spacing:-.02em}
+.tag{padding:3px 9px;border-radius:7px;font-size:11px;font-weight:800;background:var(--soft);color:var(--green-dd)}
+.topic .h .n{margin-left:auto;font-size:12.5px;color:#8fa3bd;display:flex;gap:12px;align-items:center}
+.topic .h .n a{color:var(--green-dd);font-weight:800}
+.kps{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kp{background:#fbfdfc;border:1px solid #eef2f0;border-radius:12px;padding:12px 14px;transition:.2s}
+.kp:hover{border-color:var(--lime);background:#f4fdf9}
+.kp b{display:block;font-size:14px;font-weight:800;margin-bottom:3px;color:#111827}
+.kp span{font-size:12.8px;color:#5b6472;line-height:1.55}
+.kp mark{background:#fef3c7;color:#92400e;padding:0 2px;border-radius:3px}
+.empty{text-align:center;color:var(--muted);padding:56px 0;font-size:14px}
+footer{background:#0b1220;color:#8fa3bd;padding:34px 0;text-align:center;font-size:12.5px}
+
+@media(max-width:900px){.menu{display:none}.kps{grid-template-columns:1fr}}
+@media(max-width:600px){
+ .wrap{padding:0 16px}
+ .search{display:block}
+ .search input{width:100%;padding:11px 12px}
+ .search button{width:100%;justify-content:center;margin-top:8px}
+ .topic{padding:16px}
+ .kps{grid-template-columns:1fr}
+ .hero{padding:26px 0 4px}
+}
+
+/* ===== 主题动效：呼应深蓝+青色 ===== */
+@keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes cardIn{from{opacity:.2;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes sheen{to{background-position:250% center}}
+.nav,.head,.bar{animation:pageIn .55s ease-out both}
+.item,.kc,.topic,.card{animation:cardIn .6s ease-out both}
+.item:hover,.kc:hover,.topic:hover{box-shadow:0 18px 52px rgba(var(--lime-rgb),.18),var(--shadow)}
+.head h1{background:linear-gradient(100deg,var(--lime-dd),var(--lime),var(--lime-d));background-size:250% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 5s linear infinite;-webkit-text-fill-color:transparent}
+@media (prefers-reduced-motion:reduce){.nav,.head,.bar,.item,.kc,.topic,.card,.head h1{animation:none;color:var(--ink);-webkit-text-fill-color:var(--ink)}}
+
+/* 知识图谱区 */
+.kggraph{margin:18px auto 6px;border:1px solid var(--line);border-radius:18px;background:rgba(var(--w),.03);
+ padding:14px 18px 10px;box-sizing:border-box;overflow:hidden}
+.kgbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.kgt{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:900;color:var(--ink)}
+.kgi{color:var(--lime)}
+.kgnote{font-size:11.5px;font-weight:600;color:var(--muted)}
+.kgtoggle{border:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-size:12px;
+ font-weight:700;padding:5px 12px;border-radius:999px;cursor:pointer}
+.kgtoggle:hover{color:var(--lime);border-color:rgba(var(--lime-rgb),.5)}
+.kgbox{height:340px;transition:height .25s,opacity .2s;opacity:1}
+.kgbox.hide{height:0;opacity:0;overflow:hidden}
+@media(max-width:760px){.kgbox{height:260px}}
+
+/* 原生下拉在深色页面上默认白底白字，显式指定配色 */
+select option,select optgroup{background:var(--bg-deep);color:var(--ink)}
+
+/* 让原生控件（下拉、滚动条）跟随主题明暗 */
+html{color-scheme:dark}
+html[data-theme="light"],html[data-theme="sepia"],html[data-theme="ocean"],html[data-theme="forest"],html[data-theme="nord"],html[data-theme="rose"]{color-scheme:light}
+</style>
+<script>(function(){try{var t=localStorage.getItem("sl-theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+</head>
+<body>
+
+<nav class="nav"><div class="wrap">
+  <a class="brand" data-to="home.html"><span class="mark"></span>星链 Link</a>
+  <div class="menu">
+    <a data-to="home.html">首页</a><a data-to="filehub.html">资料库</a>
+    <a data-to="hot.html">热度榜</a>
+    <a data-to="guestbook.html">留言板</a>
+    <a class="on" data-to="knowledge.html">知识库</a>
+  </div>
+  <div class="nav-r"><a class="pill" data-to="auth.html">登录</a><a class="pill solid" data-to="auth.html?mode=register">注册</a></div>
+</div></nav>
+
+<div class="wrap hero">
+  <div class="kicker"><i></i>知识点检索 · 共 <span id="kt">-</span> 条</div>
+  <h1>知识库</h1>
+  <p>把 100 份课件、实验与报告拆成一条条可检索的知识点。按课程筛，或直接搜「LRU」「范式」「等价类」，找到概念再回到对应资料。</p>
+  <form class="search" id="sf">
+    <input id="q" placeholder="搜索知识点，例如 死锁 / 边界值 / 主析取范式…" autocomplete="off">
+    <button type="submit">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      搜索
+    </button>
+  </form>
+  <div class="chips" id="chips"></div>
+  <div class="stat-line" id="line"></div>
+  <div class="tool-row">
+    <button type="button" class="export" id="exportBtn" hidden>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+      导出当前知识库
+    </button>
+    <span class="export-tip" id="exportTip">登录后可以导出当前知识点，<a data-to="auth.html?dest=knowledge.html">去登录</a></span>
+  </div>
+</div>
+
+<div class="wrap kggraph">
+  <div class="kgbar">
+    <div class="kgt"><span class="kgi">◉</span>知识图谱 <span class="kgnote">点课程节点进入对应专题</span></div>
+    <button class="kgtoggle" id="kgToggle" type="button">收起</button>
+  </div>
+  <div class="kgbox" id="kgStar"></div>
+</div>
+
+<div class="wrap main" id="main"></div>
+<footer>星链 Link · 知识点由课程资料与教学大纲整理，仅用于课程学习交流</footer>
+
+<script src="knowledge.js?v=20261203"></script>
+<script src="data.js?v=20261203"></script>
+<script src="blobby.js?v=20261203"></script>
+<script src="fileopen.js?v=20261203"></script>
+<script src="api-base.js?v=20261203"></script>
+<script src="auth-state.js?v=20261203"></script>
+
+<script>
+(function(){
+  function build(){
+    var box = document.getElementById('kgStar');
+    if (!box || !window.KG) return;
+    var courses = (window.COURSES || []).map(function(c){
+      var topics = 0, docs = 0;
+      (window.TOPICS || []).forEach(function(t){ if (t.c === c.id) { topics++; docs += (t.docs||[]).length; } });
+      return { id: c.id, name: c.name, color: c.color, topics: topics, docs: docs };
+    }).filter(function(c){ return c.topics > 0; });
+    if (!courses.length) return;
+    window.KG.star(box, {
+      courses: courses,
+      onPick: function(c){
+        location.href = 'course.html?c=' + encodeURIComponent(c.id) +
+          (location.search.indexOf('sharecode=') > -1 ? '&' + location.search.slice(1) : '');
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
+  else build();
+
+  var btn = document.getElementById('kgToggle'), box = document.getElementById('kgStar');
+  if (btn && box) {
+    btn.addEventListener('click', function(){
+      var hide = box.classList.toggle('hide');
+      btn.textContent = hide ? '展开' : '收起';
+    });
+  }
+})();
+</script>
+
+<script>
+(function(){
+  var SC = new URLSearchParams(location.search).get('sharecode')||'';
+  /* 只有页面跳转才带分享码；静态资源不能带 query，否则 file:// 下会变成“找不到文件” */
+  function withSC(u){ if(!SC||!u||/^https?:/i.test(u)) return u;
+    if(!/\.html?(?:[?#]|$)/i.test(u)) return u;
+    return u + (u.indexOf('?')>-1?'&':'?') + 'sharecode=' + SC; }
+  document.querySelectorAll('[data-to]').forEach(function(a){ a.href = withSC(a.getAttribute('data-to')); });
+
+  var T = window.TOPICS||[], C = window.COURSES||[], D = window.DOCS||[];
+  var cn = {}; C.forEach(function(c){ cn[c.id]=c.name; });
+  var color = {}; C.forEach(function(c){ color[c.id]=c.color; });
+  var kt = T.reduce(function(s,t){return s+t.kps.length;},0);
+  document.getElementById('kt').textContent = kt;
+
+  var qs = new URLSearchParams(location.search);
+  var state = { c: qs.get('c')||'', q: qs.get('q')||'', t: qs.get('t')||'' };
+  var exportRows = [];
+  document.getElementById('q').value = state.q;
+
+  // 课程筛选
+  var chips = '<div class="chip" data-c="">全部<b>'+kt+'</b></div>' + C.map(function(c){
+    return '<div class="chip" data-c="'+c.id+'">'+c.name+'<b>'+c.kps+'</b></div>';
+  }).join('');
+  document.getElementById('chips').innerHTML = chips;
+
+  function esc(s){ return String(s).replace(/[&<>]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[m];}); }
+  function hl(s){
+    if(!state.q) return esc(s);
+    try{ return esc(s).replace(new RegExp('('+state.q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>'); }
+    catch(e){ return esc(s); }
+  }
+
+  function render(){
+    document.querySelectorAll('.chip').forEach(function(el){
+      el.classList.toggle('on', el.getAttribute('data-c') === state.c);
+    });
+    var q = state.q.toLowerCase();
+    var shown = 0, html = '';
+    exportRows = [];
+    T.forEach(function(t){
+      if (state.c && t.c !== state.c) return;
+      var kps = t.kps.filter(function(k){
+        if(!q) return true;
+        return (k.n+' '+k.d).toLowerCase().indexOf(q)>-1 || t.name.toLowerCase().indexOf(q)>-1;
+      });
+      if(!kps.length) return;
+      shown += kps.length;
+      kps.forEach(function(k){
+        exportRows.push({ course: cn[t.c] || '', topic: t.name, name: k.n, desc: k.d, docs: t.docs.length });
+      });
+      var openable = t.docs.length ? '<a href="' + withSC('filehub.html?tp='+t.id) + '">查看 '+t.docs.length+' 份资料</a>'
+                                   : '<span style="color:#cbd5e1">暂无关联资料</span>';
+      html += '<div class="topic'+(t.id===state.t?' flash':'')+'" id="'+t.id+'" style="border-top:3px solid '+color[t.c]+'">'+
+        '<div class="h"><b>'+t.name+'</b><span class="tag">'+cn[t.c]+'</span>'+
+        '<span class="n"><span>'+kps.length+' / '+t.kps.length+' 个知识点</span>'+openable+'</span></div>'+
+        '<div class="kps">' + kps.map(function(k){
+          return '<div class="kp"><b>'+hl(k.n)+'</b><span>'+hl(k.d)+'</span></div>';
+        }).join('') + '</div></div>';
+    });
+    document.getElementById('main').innerHTML = html ||
+      '<div class="empty">没找到匹配的知识点，换个关键词试试（例如：进程、等价类、索引、分页）</div>';
+    document.getElementById('line').innerHTML =
+      '当前显示 <b>'+shown+'</b> 个知识点' + (state.c? ' · 课程：'+cn[state.c] : '') +
+      (state.q? ' · 关键词「'+esc(state.q)+'」' : '');
+    if (state.t) {
+      var el = document.getElementById(state.t);
+      if (el) setTimeout(function(){ el.scrollIntoView({block:'center'}); }, 120);
+    }
+  }
+
+  /* ---------- 导出：仅登录用户可用 ---------- */
+  function updateExport(){
+    var on = !!(window.SHARE_USER && (window.SHARE_USER.name || window.SHARE_USER.email));
+    document.getElementById('exportBtn').hidden = !on;
+    document.getElementById('exportTip').style.display = on ? 'none' : '';
+  }
+  function csvCell(v){
+    return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  }
+  function exportKnowledge(){
+    if (!(window.SHARE_USER && (window.SHARE_USER.name || window.SHARE_USER.email))) {
+      location.href = withSC('auth.html?dest=' + encodeURIComponent('knowledge.html' + location.search));
+      return;
+    }
+    if (!exportRows.length) { alert('当前筛选下没有可导出的知识点'); return; }
+    var lines = ['课程,专题,知识点,说明,关联资料数'];
+    exportRows.forEach(function(r){
+      lines.push([r.course, r.topic, r.name, r.desc, r.docs].map(csvCell).join(','));
+    });
+    var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    var scope = state.c ? cn[state.c] : '全部';
+    var date = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = ('知识库-' + scope + '-' + date + '.csv').replace(/[\\/:*?"<>|]/g, '_');
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+  }
+  document.addEventListener('share:auth', updateExport);
+  setTimeout(updateExport, 0);
+  document.getElementById('exportBtn').addEventListener('click', exportKnowledge);
+
+  document.getElementById('chips').addEventListener('click', function(e){
+    var el = e.target.closest('.chip'); if(!el) return;
+    state.c = el.getAttribute('data-c'); state.t='';
+    var u = new URL(location.href); state.c? u.searchParams.set('c',state.c) : u.searchParams.delete('c');
+    u.searchParams.delete('t'); history.replaceState(0,'',u);
+    render();
+  });
+  document.getElementById('sf').addEventListener('submit', function(e){
+    e.preventDefault();
+    state.q = document.getElementById('q').value.trim(); state.t='';
+    var u = new URL(location.href); state.q? u.searchParams.set('q',state.q):u.searchParams.delete('q');
+    u.searchParams.delete('t'); history.replaceState(0,'',u);
+    render();
+  });
+  document.getElementById('q').addEventListener('input', function(){
+    state.q = this.value.trim(); render();
+  });
+  render();
+})();
+</script>
+<script src="kg.js?v=20261203"></script>
+<script src="theme-ui.js?v=20261203"></script>
+</body>
+</html>

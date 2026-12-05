@@ -1,0 +1,68 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam nodesep 46
+skinparam ranksep 60
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #0891B2
+  ArrowColor #0E7490
+  FontColor #0F172A
+  FontSize 12
+  HeaderBackgroundColor #ECFEFF
+}
+hide circle
+hide empty members
+
+entity "share_materials\n资料" as M {
+  * id : bigint <<PK>>
+  --
+  title : varchar
+  subject : varchar
+  sub_category : varchar
+  description : text
+  file_type : varchar
+  file_name : varchar
+  file_path : varchar
+  file_size : bigint
+  downloads : int
+  favorites : int
+  status : varchar
+  owner_name : varchar
+  created_at : datetime
+}
+
+entity "share_categories\n分类" as C {
+  * id : bigint <<PK>>
+  --
+  name : varchar
+  parent_key : bigint <<FK>>
+  color : varchar
+  sort : int
+  status : varchar
+  requested_by_name : varchar
+  note : varchar
+  created_at : datetime
+}
+
+entity "share_file_blobs\n文件内容" as F {
+  * file_key : varchar <<PK>>
+  --
+  content_type : varchar
+  content : longtext
+}
+
+entity "share_profiles\n用户档案" as P {
+  * id : bigint <<PK>>
+  --
+  name : varchar
+  role : varchar
+  email : varchar
+  avatar : varchar
+}
+
+C "1" --> "0..*" M : subject 对应一级分类
+C "1" --> "0..*" C : parent_key 自关联
+M "1" -- "1" F : file_path = blobdb:file_key
+P "1" --> "0..*" M : owner_name 记录发布者
+@enduml

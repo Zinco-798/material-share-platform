@@ -1,0 +1,35 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #0E7490
+  ActorBorderColor #0891B2
+  LifeLineBorderColor #B6C2CF
+  LifeLineBackgroundColor #F4FAFC
+  ParticipantBorderColor #0891B2
+  ParticipantBackgroundColor #ECFEFF
+  FontColor #0F172A
+  FontSize 12
+}
+autonumber
+actor "学生" as S
+participant "前台页面" as UI
+participant "云数据库\nshare_categories" as DB
+actor "管理员" as A
+participant "管理端页面" as AU
+
+S -> UI : 提交“申请新增分类”
+UI -> DB : insert{name, parent_key, note, status='PENDING'}
+DB --> UI : 受理成功
+UI --> S : 提示“已提交，等待审核”
+
+A -> AU : 打开“分类审核”
+AU -> DB : select * where status='PENDING'
+DB --> AU : 待审列表
+A -> AU : 点击“通过”或“驳回”
+AU -> DB : update{status='APPROVED'/'REJECTED'}
+DB --> AU : 更新结果
+AU --> A : 提示审核完成
+
+note over DB : APPROVED 后网页端、小程序端\n下次加载分类即可见
+@enduml

@@ -1,0 +1,48 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+left to right direction
+skinparam nodesep 52
+skinparam ranksep 58
+skinparam usecase {
+  BackgroundColor #ECFEFF
+  BorderColor #0891B2
+  ArrowColor #0E7490
+  FontColor #0F172A
+  FontSize 13
+}
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #0891B2
+  FontColor #0F172A
+  FontSize 13
+}
+skinparam rectangle {
+  BorderColor #0E7490
+  BackgroundColor #F8FDFE
+  FontColor #0F172A
+}
+actor "学生" as S
+
+rectangle "星链 Link 资料共享平台 · 学生端" {
+  usecase "登录平台" as UC1
+  usecase "浏览课程与分类" as UC2
+  usecase "检索资料" as UC3
+  usecase "筛选与排序" as UC4
+  usecase "查看资料详情" as UC5
+  usecase "在线预览" as UC6
+  usecase "下载资料" as UC7
+  usecase "收藏资料" as UC8
+  usecase "申请新增分类" as UC9
+}
+
+S --> UC1
+S --> UC2
+S --> UC3
+S --> UC4
+S --> UC5
+S --> UC7
+S --> UC8
+S --> UC9
+UC5 <.. UC6 : <<extend>>
+@enduml

@@ -1,0 +1,19 @@
+.wv {
+  position: fixed;
+  inset: 0;
+}
+
+.wv-tip {
+  position: fixed;
+  left: 24rpx;
+  right: 24rpx;
+  bottom: 40rpx;
+  z-index: 10;
+  padding: 20rpx 24rpx;
+  border-radius: 16rpx;
+  background: rgba(17, 24, 39, 0.9);
+  color: #fff;
+  font-size: 26rpx;
+  line-height: 1.6;
+  text-align: center;
+}

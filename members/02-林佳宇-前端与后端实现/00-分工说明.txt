@@ -1,0 +1,19 @@
+星链 Link 学习资料共享平台 · 小组分工交付包
+学号 24130427100454 ｜ 统本软件工程 2406 班 ｜ 2026 年 12 月
+
+仓库地址：https://gitee.com/jiu-miovo/material-share-platform
+线上地址：https://material-share-mini.app.workbuddy.host/home.html?sharecode=CLPGWIEOQR
+
+成员：林佳宇
+角色：开发负责人
+分工：页面实现、数据层与文件存取通道（工作量 18%）
+
+本包内容
+01-前端/      share-frontend 全部页面与资源（index.html、assets、fileopen.js）
+02-小程序/    share-miniprogram（原生小程序，8 个页面；已剔除 node_modules）
+03-后端/      controller / service / mapper / storage / config / common 与启动类
+
+说明
+- 前端无构建步骤，直接打开 index.html 或由静态托管提供。
+- 数据访问集中在 service 与 mapper；文件存取通道在 storage 包，走 Base64 写云端文件表。
+- 小程序与网页共用同一套 REST 接口，页面在 pages/ 下，公共能力在 utils/ 下。

@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>资料共享平台 · 管理后台</title>
+<style>
+  :root{
+    --bg:#fcfcf8; --ink:#1a1a2e; --ink2:#4b4b5a; --ink3:#8a8a99;
+    --primary:#10B981; --primary-d:#059669; --accent:#FEF3C7;
+    --line:#e6e6dd; --card:#fff; --danger:#dc2626; --warn:#d97706;
+    --navy:#1a1a2e; --navy2:#252a4a;
+    --shadow:0 1px 2px rgba(26,26,46,.04), 0 8px 24px rgba(26,26,46,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;cursor:pointer;border:none;background:none}
+  input,select,textarea{font-family:inherit;font-size:14px}
+  a{color:inherit;text-decoration:none}
+
+  /* ---------- 登录 ---------- */
+  #login{
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    padding:32px 20px;
+    background:
+      radial-gradient(900px 420px at 20% -10%, #f2fbf6 0%, rgba(242,251,246,0) 70%),
+      radial-gradient(700px 380px at 100% 10%, #fdf7e6 0%, rgba(253,247,230,0) 70%),
+      var(--bg);
+  }
+  .lg-card{
+    width:100%; max-width:404px; background:var(--card); border:1px solid var(--line);
+    border-radius:20px; padding:34px 30px 26px; box-shadow:var(--shadow);
+  }
+  .lg-mark{
+    width:44px;height:44px;border-radius:13px;display:block;margin-bottom:18px;
+    background:#fff url('logo.png') center/100% 100% no-repeat;
+  }
+  .lg-card h1{font-size:21px;margin:0 0 6px;letter-spacing:-.3px}
+  .lg-card .sub{color:var(--ink3);font-size:13.5px;margin:0 0 24px;line-height:1.6}
+  .fld{margin-bottom:14px}
+  .fld label{display:block;font-size:12.5px;font-weight:700;color:var(--ink2);margin-bottom:7px;letter-spacing:.2px}
+  .fld input{
+    width:100%;height:44px;border:1px solid var(--line);border-radius:11px;padding:0 14px;
+    background:#fdfdfb;color:var(--ink);outline:none;transition:border-color .15s, box-shadow .15s;
+  }
+  .fld input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(16,185,129,.12);background:#fff}
+  .lg-btn{
+    width:100%;height:46px;border-radius:12px;margin-top:6px;
+    background:linear-gradient(145deg,#12c78d,var(--primary));color:#fff;
+    font-size:15px;font-weight:800;letter-spacing:.3px;
+    box-shadow:0 6px 18px rgba(16,185,129,.24); transition:transform .12s, box-shadow .12s;
+  }
+  .lg-btn:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(16,185,129,.28)}
+  .lg-btn:disabled{opacity:.6;transform:none;box-shadow:none;cursor:not-allowed}
+  .lg-err{
+    margin-top:14px;font-size:13px;color:var(--danger);background:#fef2f2;
+    border:1px solid #fecaca;border-radius:10px;padding:10px 12px;line-height:1.55;display:none;
+  }
+  .lg-err.on{display:block}
+  .lg-tip{
+    margin-top:22px;padding-top:18px;border-top:1px dashed var(--line);
+    font-size:12.5px;color:var(--ink3);line-height:1.75;
+  }
+  .lg-tip code{
+    background:#f4f4ee;border:1px solid var(--line);border-radius:6px;
+    padding:1px 6px;font-size:12px;color:var(--ink2);
+  }
+  .lg-foot{margin-top:16px;font-size:12.5px;color:var(--ink3);text-align:center}
+  .lg-foot a{color:var(--primary-d);font-weight:700}
+
+  /* ---------- 主框架 ---------- */
+  #app{display:none;min-height:100vh}
+  #app.on{display:flex}
+  .side{
+    width:216px;flex:none;background:linear-gradient(180deg,var(--navy2),var(--navy) 55%,#141428);
+    color:#fff;padding:22px 14px;display:flex;flex-direction:column;gap:26px;position:sticky;top:0;height:100vh;
+  }
+  .side .brand{display:flex;align-items:center;gap:10px;padding:0 6px}
+  .side .brand i{
+    width:30px;height:30px;border-radius:9px;display:block;font-style:normal;
+    background:#fff url('logo.png') center/100% 100% no-repeat;
+  }
+  .side .brand b{font-size:14.5px;letter-spacing:.2px}
+  .side .brand span{display:block;font-size:11px;color:rgba(255,255,255,.45);margin-top:2px;letter-spacing:.6px}
+  .nav{display:flex;flex-direction:column;gap:4px}
+  .nav button{
+    display:flex;align-items:center;gap:10px;height:40px;border-radius:10px;padding:0 12px;
+    color:rgba(255,255,255,.66);font-size:13.5px;font-weight:600;text-align:left;width:100%;
+    transition:background .15s,color .15s;
+  }
+  .nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+  .nav button.on{background:rgba(16,185,129,.16);color:#fff}
+  .nav button.on::before{content:"";width:3px;height:16px;border-radius:2px;background:var(--primary);margin-left:-12px;margin-right:9px}
+  .nav .dot{
+    margin-left:auto;min-width:19px;height:19px;border-radius:10px;background:var(--primary);
+    color:#06281d;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px;
+  }
+  .side .me{margin-top:auto;border-top:1px solid rgba(255,255,255,.1);padding-top:16px}
+  .side .me .n{font-size:13px;font-weight:700}
+  .side .me .r{font-size:11.5px;color:rgba(255,255,255,.45);margin-top:3px}
+  .side .me button{
+    margin-top:10px;width:100%;height:34px;border-radius:9px;font-size:12.5px;font-weight:700;
+    color:rgba(255,255,255,.75);background:rgba(255,255,255,.08);
+  }
+  .side .me button:hover{background:rgba(255,255,255,.14);color:#fff}
+
+  .main{flex:1;min-width:0;padding:26px 30px 60px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+  .topbar h2{margin:0;font-size:22px;letter-spacing:-.4px}
+  .topbar p{margin:6px 0 0;font-size:13px;color:var(--ink3)}
+  .topbar .api{
+    font-size:11.5px;color:var(--ink3);border:1px solid var(--line);background:#fff;
+    border-radius:20px;padding:6px 12px;white-space:nowrap;
+  }
+  .topbar .api b{color:var(--primary-d);font-weight:700}
+
+  .view{display:none}
+  .view.on{display:block;animation:fade .22s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  /* 统计卡 */
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+  .stat{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow);
+  }
+  .stat .k{font-size:12.5px;color:var(--ink3);font-weight:600}
+  .stat .v{font-size:27px;font-weight:800;letter-spacing:-1px;margin-top:8px;line-height:1}
+  .stat .v small{font-size:12px;font-weight:600;color:var(--ink3);margin-left:4px;letter-spacing:0}
+  .stat.a .v{color:var(--primary-d)}
+  .stat.b .v{color:var(--warn)}
+  .stat.c .v{color:var(--ink)}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  .panel-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line)}
+  .panel-h b{font-size:14.5px}
+  .panel-h .r{font-size:12.5px;color:var(--ink3)}
+  .panel-b{padding:6px 0}
+
+  /* 行 */
+  .row{display:flex;align-items:center;gap:14px;padding:13px 18px;border-bottom:1px solid #f2f2ea}
+  .row:last-child{border-bottom:none}
+  .row:hover{background:#fcfdfa}
+  .row .ico{
+    width:36px;height:36px;flex:none;border-radius:10px;display:grid;place-items:center;
+    font-size:10.5px;font-weight:800;color:#065f46;background:#ecfdf5;letter-spacing:.4px;text-transform:uppercase;
+  }
+  .row .ico.pdf{color:#991b1b;background:#fef2f2}
+  .row .ico.ppt{color:#9a3412;background:#fff7ed}
+  .row .ico.doc{color:#1e40af;background:#eff6ff}
+  .row .ico.zip{color:#6b21a8;background:#faf5ff}
+  .row .txt{flex:1;min-width:0}
+  .row .txt b{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .txt span{display:block;font-size:12px;color:var(--ink3);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .acts{display:flex;gap:8px;flex:none}
+  .cnum{font-style:normal;font-size:11.5px;font-weight:700;color:#94a3b8;margin-left:6px}
+  .row .txt .csubs{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;white-space:normal;overflow:visible}
+  .csub{font-size:11.5px;font-weight:700;color:#065f46;background:#ecfdf5;border:1px solid #d3f3e6;
+    border-radius:6px;padding:2px 8px}
+  .csub.mut{color:#94a3b8;background:#f8fafc;border-color:#eef2f7;font-weight:600}
+  .btn-s{
+    height:31px;padding:0 13px;border-radius:9px;font-size:12.5px;font-weight:700;
+    border:1px solid var(--line);background:#fff;color:var(--ink2);transition:all .14s;
+  }
+  .btn-s:hover{border-color:#cfcfc2;background:#fbfbf6}
+  .btn-s.ok{background:linear-gradient(145deg,#12c78d,var(--primary));border-color:transparent;color:#fff;box-shadow:0 3px 10px rgba(16,185,129,.22)}
+  .btn-s.ok:hover{filter:brightness(1.04)}
+  .btn-s.no{color:var(--danger);border-color:#f3d3d3;background:#fff}
+  .btn-s.no:hover{background:#fef5f5}
+  .badge{
+    font-size:11.5px;font-weight:800;border-radius:7px;padding:3px 8px;letter-spacing:.2px;white-space:nowrap;
+  }
+  .badge.APPROVED{color:#065f46;background:#ecfdf5}
+  .badge.PENDING{color:#92400e;background:#fffbeb}
+  .badge.REJECTED{color:#991b1b;background:#fef2f2}
+
+  .empty{padding:44px 20px;text-align:center;color:var(--ink3);font-size:13.5px;line-height:1.8}
+  .empty b{display:block;color:var(--ink2);font-size:14.5px;margin-bottom:6px}
+
+  /* 筛选条 */
+  .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+  .filters select,.filters input{
+    height:38px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#fff;color:var(--ink);outline:none;
+  }
+  .filters input{flex:1;min-width:160px;max-width:320px}
+  .filters select:focus,.filters input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(16,185,129,.1)}
+  .filters .sp{flex:1}
+  .pager{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px;font-size:13px;color:var(--ink3)}
+
+  /* 上传表单 */
+  .form{max-width:560px;padding:20px 18px 24px}
+  .form .grp{margin-bottom:15px}
+  .form label{display:block;font-size:12.5px;font-weight:700;color:var(--ink2);margin-bottom:7px}
+  .form input[type=text],.form textarea,.form select{
+    width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 13px;background:#fdfdfb;outline:none;color:var(--ink);
+  }
+  .form textarea{min-height:78px;resize:vertical;line-height:1.6}
+  .form input:focus,.form textarea:focus,.form select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(16,185,129,.1);background:#fff}
+  .drop{
+    border:1.5px dashed #d8d8cb;border-radius:13px;padding:24px 16px;text-align:center;background:#fdfdf8;
+    transition:border-color .15s,background .15s;cursor:pointer;
+  }
+  .drop:hover,.drop.over{border-color:var(--primary);background:#f4fdf9}
+  .drop b{display:block;font-size:13.5px;margin-bottom:5px}
+  .drop span{font-size:12.5px;color:var(--ink3)}
+  .drop .picked{margin-top:10px;font-size:12.5px;font-weight:700;color:var(--primary-d);word-break:break-all}
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+  .form .sub{
+    width:100%;height:44px;border-radius:11px;background:linear-gradient(145deg,#12c78d,var(--primary));
+    color:#fff;font-size:14.5px;font-weight:800;box-shadow:0 6px 16px rgba(16,185,129,.22);margin-top:4px;
+  }
+  .form .sub:disabled{opacity:.6;cursor:not-allowed}
+
+  /* toast */
+  #toast{
+    position:fixed;left:24px;bottom:24px;z-index:99;display:flex;flex-direction:column;gap:8px;
+  }
+  .tst{
+    background:#fff;border:1px solid var(--line);border-left:3px solid var(--primary);
+    border-radius:11px;padding:11px 16px;font-size:13px;font-weight:600;color:var(--ink);
+    box-shadow:0 10px 30px rgba(26,26,46,.14);animation:tin .2s ease;max-width:340px;
+  }
+  .tst.bad{border-left-color:var(--danger)}
+  .tst.warn{border-left-color:var(--warn)}
+  @keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  @media (max-width:1080px){
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:860px){
+    #app.on{display:block}
+    .side{
+      width:auto;height:auto;position:static;flex-direction:row;align-items:center;gap:14px;
+      padding:12px 14px;overflow-x:auto;
+    }
+    .side .brand span{display:none}
+    .side .brand div{display:none}
+    .nav{flex-direction:row;gap:6px}
+    .nav button{height:34px;padding:0 11px;font-size:12.5px;white-space:nowrap}
+    .nav button.on::before{display:none}
+    .side .me{margin:0;border:none;padding:0;margin-left:auto;display:flex;align-items:center;gap:8px}
+    .side .me .n,.side .me .r{display:none}
+    .side .me button{margin:0;width:auto;padding:0 12px}
+    .main{padding:18px 16px 50px}
+    .topbar{flex-wrap:wrap}
+    .topbar h2{font-size:19px}
+    .topbar .api{display:none}
+    .row{flex-wrap:wrap}
+    .row .acts{width:100%;justify-content:flex-end}
+    .two{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ 登录 ============ -->
+<div id="login">
+  <div class="lg-card">
+    <div class="lg-mark"></div>
+    <h1>资料共享平台 · 管理后台</h1>
+    <p class="sub">这里是管理员专用入口，只开放一个测试账号。学生用户请走前台邮箱验证码登录。</p>
+
+    <div class="fld">
+      <label for="u">管理员账号</label>
+      <input id="u" type="text" autocomplete="username" placeholder="admin" spellcheck="false">
+    </div>
+    <div class="fld">
+      <label for="p">密码</label>
+      <input id="p" type="password" autocomplete="current-password" placeholder="请输入密码">
+    </div>
+    <button class="lg-btn" id="go">登录管理后台</button>
+    <div class="lg-err" id="err"></div>
+
+    <div class="lg-tip">
+      测试账号：<code>admin</code> / <code>123456</code><br>
+      管理端不开放注册，只有一个测试号；学生请去 <a href="auth.html" style="color:var(--primary-d);font-weight:700">前台用邮箱登录</a>。
+    </div>
+    <div class="lg-foot">© 资料共享平台 · 管理端</div>
+  </div>
+</div>
+
+<!-- ============ 主框架 ============ -->
+<div id="app">
+  <aside class="side">
+    <div class="brand">
+      <i></i>
+      <div><b>管理后台</b><span>MATERIAL SHARE</span></div>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-v="overview" class="on">总览</button>
+      <button data-v="pending">待审核 <span class="dot" id="dotPend" hidden>0</span></button>
+      <button data-v="cats">分类审核 <span class="dot" id="dotCat" hidden>0</span></button>
+      <button data-v="library">资料库</button>
+      <button data-v="upload">上传资料</button>
+    </nav>
+    <div class="me">
+      <div class="n" id="meName">—</div>
+      <div class="r" id="meRole">—</div>
+      <button id="out">退出登录</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h2 id="hTitle">总览</h2>
+        <p id="hSub">平台资料与审核情况一览</p>
+      </div>
+      <div class="api">接口 <b id="apiHost">—</b></div>
+    </div>
+
+    <!-- 总览 -->
+    <section class="view on" id="v-overview">
+      <div class="stats">
+        <div class="stat a"><div class="k">已发布资料</div><div class="v" id="sApproved">—<small>份</small></div></div>
+        <div class="stat b"><div class="k">待审核</div><div class="v" id="sPending">—<small>份</small></div></div>
+        <div class="stat c"><div class="k">我的上传</div><div class="v" id="sMine">—<small>份</small></div></div>
+        <div class="stat c"><div class="k">资料分类</div><div class="v" id="sCat">—<small>个</small></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><b>最近待审核</b><span class="r">通过后学生才能看到和下载</span></div>
+        <div class="panel-b" id="ovPend"></div>
+      </div>
+    </section>
+
+    <!-- 待审核 -->
+    <section class="view" id="v-pending">
+      <div class="panel">
+        <div class="panel-h"><b>待审核资料</b><span class="r" id="pendCount">—</span></div>
+        <div class="panel-b" id="pendList"></div>
+      </div>
+    </section>
+
+    <!-- 分类审核 -->
+    <section class="view" id="v-cats">
+      <div class="panel">
+        <div class="panel-h"><b>待审核分类申请</b><span class="r" id="catPendCount">—</span></div>
+        <div class="panel-b" id="catPendList"></div>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <div class="panel-h"><b>已生效分类</b><span class="r">通过后网页端与小程序共用同一份分类</span></div>
+        <div class="panel-b" id="catOnList"></div>
+      </div>
+    </section>
+
+    <!-- 资料库 -->
+    <section class="view" id="v-library">
+      <div class="filters">
+        <select id="fStatus">
+          <option value="">全部状态</option>
+          <option value="APPROVED">已发布</option>
+          <option value="PENDING">待审核</option>
+          <option value="REJECTED">已驳回</option>
+        </select>
+        <select id="fCat"><option value="">全部分类</option></select>
+        <input id="fKw" type="text" placeholder="搜标题、标签、课程…">
+        <span class="sp"></span>
+        <button class="btn-s" id="fGo">查询</button>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><b>全部资料</b><span class="r" id="libCount">—</span></div>
+        <div class="panel-b" id="libList"></div>
+      </div>
+      <div class="pager" id="libPager"></div>
+    </section>
+
+    <!-- 上传 -->
+    <section class="view" id="v-upload">
+      <div class="panel">
+        <div class="panel-h"><b>上传资料</b><span class="r">上传后进入待审核，审核通过才对外可见</span></div>
+        <form class="form" id="upForm">
+          <div class="grp">
+            <div class="drop" id="drop">
+              <b>点击选择文件，或拖进来</b>
+              <span>支持 pdf / doc / docx / ppt / pptx / xls / xlsx / txt / md / zip / 图片，单个 20MB 内</span>
+              <div class="picked" id="picked"></div>
+            </div>
+            <input type="file" id="file" hidden>
+          </div>
+          <div class="grp">
+            <label for="tTitle">资料标题</label>
+            <input id="tTitle" type="text" placeholder="例如：第 5 章 数据库设计复习提纲">
+          </div>
+          <div class="grp">
+            <label for="tDesc">简介（可选）</label>
+            <textarea id="tDesc" placeholder="一句话说明这份资料讲什么、适合谁看"></textarea>
+          </div>
+          <div class="grp two">
+            <div>
+              <label for="tCat">分类</label>
+              <select id="tCat"></select>
+            </div>
+            <div>
+              <label for="tCourse">所属课程（可选）</label>
+              <input id="tCourse" type="text" placeholder="例如：软件工程">
+            </div>
+          </div>
+          <div class="grp">
+            <label for="tTags">标签（可选，逗号分隔）</label>
+            <input id="tTags" type="text" placeholder="复习, 期末, 用例图">
+          </div>
+          <button class="sub" id="upBtn" type="submit">提交上传</button>
+        </form>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script src="categories.js"></script>
+<script>
+/* ================= 基础 ================= */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+
+const API = (() => {
+  const q = new URLSearchParams(location.search).get('api');
+  if (q) return q.replace(/\/+$/, '');
+  const isHttp = /^https?:$/.test(location.protocol);
+  if (!isHttp) return 'http://localhost:8080/api';                 // file:// 打开
+  if (location.port === '8080') return '/api';                      // 与后端同源
+  if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return '/api'; // 正式域名走反代
+  return 'http://localhost:8080/api';                               // 静态站调试
+})();
+
+const TOKEN_KEY = 'share.admin.token';
+const USER_KEY  = 'share.admin.user';
+
+function toast(msg, type) {
+  const box = document.createElement('div');
+  box.className = 'tst' + (type ? ' ' + type : '');
+  box.textContent = msg;
+  $('#toast').appendChild(box);
+  setTimeout(() => { box.style.opacity = '0'; box.style.transition = 'opacity .3s'; }, 2600);
+  setTimeout(() => box.remove(), 3000);
+}
+
+async function api(path, opts) {
+  opts = opts || {};
+  const token = sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY);
+  const headers = Object.assign({}, opts.headers || {});
+  if (token) headers['X-Token'] = token;
+  if (opts.body && !(opts.body instanceof FormData)) {
+    headers['Content-Type'] = 'application/json';
+    opts.body = typeof opts.body === 'string' ? opts.body : JSON.stringify(opts.body);
+  }
+  let res;
+  try {
+    res = await fetch(API + path, Object.assign({}, opts, { headers }));
+  } catch (e) {
+    throw new Error('连不上后端（' + API + '），请确认 share-backend 已启动');
+  }
+  const text = await res.text();
+  let data;
+  try { data = JSON.parse(text); } catch (e) { throw new Error('后端返回的不是 JSON：' + text.slice(0, 80)); }
+  if (data.code === 40100) { signOut(true); throw new Error('登录已过期，请重新登录'); }
+  if (data.code !== 0) throw new Error(data.message || '请求失败');
+  return data.data;
+}
+
+/* ================= 登录 ================= */
+$('#go').addEventListener('click', doLogin);
+$('#p').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+$('#u').addEventListener('keydown', e => { if (e.key === 'Enter') $('#p').focus(); });
+
+async function doLogin() {
+  const u = $('#u').value.trim() || 'admin';
+  const p = $('#p').value;
+  const err = $('#err');
+  err.classList.remove('on');
+  if (!u || !p) { err.textContent = '请填写账号和密码'; err.classList.add('on'); return; }
+  const btn = $('#go');
+  btn.disabled = true; btn.textContent = '正在登录…';
+  try {
+    const d = await api('/auth/login', { method: 'POST', body: { username: u, password: p } });
+    if (d.role !== 'ADMIN' && d.role !== 'TEACHER') {
+      throw new Error('这个账号是学生（' + (d.realName || d.username) + '），没有管理权限。请用 admin 测试号，或去前台登录。');
+    }
+    sessionStorage.setItem(TOKEN_KEY, d.token);
+    sessionStorage.setItem(USER_KEY, JSON.stringify({ name: d.realName, role: d.roleName, role0: d.role }));
+    enterApp();
+  } catch (e) {
+    err.textContent = e.message;
+    err.classList.add('on');
+  } finally {
+    btn.disabled = false; btn.textContent = '登录管理后台';
+  }
+}
+
+function signOut(silent) {
+  const token = sessionStorage.getItem(TOKEN_KEY);
+  if (token) api('/auth/logout', { method: 'POST' }).catch(() => {});
+  sessionStorage.removeItem(TOKEN_KEY);
+  sessionStorage.removeItem(USER_KEY);
+  $('#app').classList.remove('on');
+  $('#login').style.display = 'flex';
+  $('#p').value = '';
+  if (!silent) toast('已退出登录');
+}
+
+$('#out').addEventListener('click', () => signOut());
+
+function enterApp() {
+  const u = JSON.parse(sessionStorage.getItem(USER_KEY) || '{}');
+  $('#meName').textContent = u.name || '管理员';
+  $('#meRole').textContent = u.role || '管理员';
+  $('#apiHost').textContent = API.replace(/^https?:\/\//, '');
+  $('#login').style.display = 'none';
+  $('#app').classList.add('on');
+  loadCategories();
+  switchView('overview');
+}
+
+/* ================= 视图切换 ================= */
+const TITLES = {
+  overview: ['总览', '平台资料与审核情况一览'],
+  pending:  ['待审核', '学生上传的资料需要在这里过一道'],
+  cats:     ['分类审核', '学生申请的新分类在这里审核，通过后所有端立刻生效'],
+  library:  ['资料库', '全部资料，可按状态和分类筛选'],
+  upload:   ['上传资料', '上传后进入待审核队列']
+};
+
+function switchView(v) {
+  $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  const t = TITLES[v] || ['', ''];
+  $('#hTitle').textContent = t[0];
+  $('#hSub').textContent = t[1];
+  if (v === 'overview') loadOverview();
+  if (v === 'pending') loadPending();
+  if (v === 'cats') loadCatReqs();
+  if (v === 'library') loadLibrary(1);
+}
+$('#nav').addEventListener('click', e => {
+  const b = e.target.closest('button[data-v]');
+  if (b) switchView(b.dataset.v);
+});
+
+/* ================= 数据加载 ================= */
+let BACK_CATS = [];
+
+async function loadCategories() {
+  try {
+    BACK_CATS = await api('/categories');
+    $('#fCat').innerHTML = '<option value="">全部分类</option>' +
+      BACK_CATS.map(c => '<option value="' + c.id + '">' + esc(c.name) + '</option>').join('');
+    $('#tCat').innerHTML = '<option value="">不分类</option>' +
+      BACK_CATS.map(c => '<option value="' + c.id + '">' + esc(c.name) + '</option>').join('');
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+async function loadOverview() {
+  try {
+    const [ap, pd, mine] = await Promise.all([
+      api('/materials?status=APPROVED&size=1'),
+      api('/admin/pending'),
+      api('/materials/mine?size=1')
+    ]);
+    $('#sApproved').innerHTML = ap.total + '<small>份</small>';
+    $('#sPending').innerHTML = pd.length + '<small>份</small>';
+    $('#sMine').innerHTML = mine.total + '<small>份</small>';
+    $('#sCat').innerHTML = BACK_CATS.length + '<small>个</small>';
+    const dot = $('#dotPend');
+    if (pd.length) { dot.hidden = false; dot.textContent = pd.length; } else dot.hidden = true;
+
+    $('#ovPend').innerHTML = pd.length
+      ? pd.slice(0, 4).map(m => rowHtml(m, 'pending')).join('')
+      : '<div class="empty"><b>暂时没有待审核的资料</b>学生上传后会出现在这里</div>';
+    bindRows($('#ovPend'));
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+async function loadPending() {
+  const box = $('#pendList');
+  box.innerHTML = '<div class="empty">正在加载…</div>';
+  try {
+    const rows = await api('/admin/pending');
+    $('#pendCount').textContent = rows.length + ' 份待处理';
+    box.innerHTML = rows.length
+      ? rows.map(m => rowHtml(m, 'pending')).join('')
+      : '<div class="empty"><b>队列是空的</b>所有资料都已处理完</div>';
+    bindRows(box);
+  } catch (e) {
+    box.innerHTML = '<div class="empty"><b>加载失败</b>' + esc(e.message) + '</div>';
+  }
+}
+
+/* ================= 分类审核（云端 share_categories） ================= */
+function catRow(c, mode) {
+  const parent = c.parent_key ? (CATS.nameOf(c.parent_key) || c.parent_key) : '新增一级分类';
+  const who = c.requested_by_name ? esc(c.requested_by_name) + ' 申请' : '分类申请';
+  const acts = mode === 'pending'
+    ? '<div class="acts"><button class="btn-s ok" data-cpass="' + c.id + '">通过</button>' +
+      '<button class="btn-s no" data-crej="' + c.id + '">驳回</button></div>'
+    : '<span class="badge APPROVED">已生效</span>';
+  return '<div class="row" data-cid="' + c.id + '">' +
+    '<div class="ico">' + (c.parent_key ? '细分' : '一级') + '</div>' +
+    '<div class="txt"><b>' + esc(c.name) + '</b><span>' + esc(parent) + ' · ' + who +
+      (c.note ? ' · ' + esc(c.note) : '') + ' · ' + fmtTime(c.created_at) + '</span></div>' +
+    acts + '</div>';
+}
+
+async function loadCatReqs() {
+  const box = $('#catPendList'), onBox = $('#catOnList');
+  box.innerHTML = '<div class="empty">正在加载…</div>';
+  try {
+    const pend = await CATS.pending();
+    $('#catPendCount').textContent = pend.length ? pend.length + ' 条待处理' : '暂无待处理';
+    const dot = $('#dotCat');
+    dot.hidden = !pend.length;
+    dot.textContent = pend.length;
+    box.innerHTML = pend.length
+      ? pend.map(c => catRow(c, 'pending')).join('')
+      : '<div class="empty"><b>没有待审核的分类申请</b>学生或老师在网页端、小程序提交后会出现在这里</div>';
+  } catch (e) {
+    box.innerHTML = '<div class="empty"><b>加载失败</b>' + esc(e.message) + '</div>';
+  }
+
+  try {
+    await CATS.reload();
+    const st = CATS.state;
+    const lv1 = st.level1 || [];
+    onBox.innerHTML = lv1.map(c => {
+      const subs = CATS.children(c.key);
+      const names = subs.length
+        ? subs.map(s => '<span class="csub">' + esc(s.name) + '</span>').join('')
+        : '<span class="csub mut">还没有细分</span>';
+      return '<div class="row"><div class="ico">课</div><div class="txt">' +
+        '<b>' + esc(c.name) + ' <em class="cnum">' + subs.length + ' 个细分</em></b>' +
+        '<span class="csubs">' + names + '</span></div></div>';
+    }).join('');
+  } catch (e) {
+    onBox.innerHTML = '<div class="empty"><b>加载失败</b>' + esc(e.message) + '</div>';
+  }
+}
+
+$('#catPendList').addEventListener('click', async (e) => {
+  const pass = e.target.closest('[data-cpass]');
+  const rej = e.target.closest('[data-crej]');
+  if (!pass && !rej) return;
+  const btn = pass || rej;
+  const id = pass ? pass.dataset.cpass : rej.dataset.crej;
+  btn.disabled = true;
+  try {
+    await CATS.review(id, pass ? 'APPROVED' : 'REJECTED');
+    toast(pass ? '已通过，分类在所有端生效' : '已驳回');
+    await loadCatReqs();
+  } catch (err) {
+    btn.disabled = false;
+    toast(err.message || '操作失败', 'bad');
+  }
+});
+
+let libPage = 1;
+async function loadLibrary(page) {
+  libPage = page || 1;
+  const box = $('#libList');
+  box.innerHTML = '<div class="empty">正在加载…</div>';
+  const st = $('#fStatus').value;
+  const cat = $('#fCat').value;
+  const kw = $('#fKw').value.trim();
+  const qs = new URLSearchParams({ page: libPage, size: 8 });
+  if (st) qs.set('status', st);
+  if (cat) qs.set('categoryId', cat);
+  if (kw) qs.set('keyword', kw);
+  try {
+    const d = await api('/materials?' + qs);
+    $('#libCount').textContent = '共 ' + d.total + ' 份';
+    box.innerHTML = d.list.length
+      ? d.list.map(m => rowHtml(m, 'library')).join('')
+      : '<div class="empty"><b>没有匹配的资料</b>换个关键词或清空筛选再试</div>';
+    bindRows(box);
+    renderPager(d.total, d.size, d.page);
+  } catch (e) {
+    box.innerHTML = '<div class="empty"><b>加载失败</b>' + esc(e.message) + '</div>';
+  }
+}
+
+function renderPager(total, size, page) {
+  const pages = Math.max(1, Math.ceil(total / size));
+  $('#libPager').innerHTML = pages <= 1 ? '' :
+    '<button class="btn-s" ' + (page <= 1 ? 'disabled' : '') + ' data-pg="' + (page - 1) + '">上一页</button>' +
+    '<span>第 ' + page + ' / ' + pages + ' 页</span>' +
+    '<button class="btn-s" ' + (page >= pages ? 'disabled' : '') + ' data-pg="' + (page + 1) + '">下一页</button>';
+}
+
+$('#libPager').addEventListener('click', e => {
+  const b = e.target.closest('button[data-pg]');
+  if (b && !b.disabled) loadLibrary(+b.dataset.pg);
+});
+$('#fGo').addEventListener('click', () => loadLibrary(1));
+$('#fStatus').addEventListener('change', () => loadLibrary(1));
+$('#fCat').addEventListener('change', () => loadLibrary(1));
+$('#fKw').addEventListener('keydown', e => { if (e.key === 'Enter') loadLibrary(1); });
+
+/* ================= 行渲染 ================= */
+function extOf(name) {
+  const m = /\.([a-z0-9]+)$/i.exec(name || '');
+  return m ? m[1].toLowerCase() : '';
+}
+function icoClass(ext) {
+  if (ext === 'pdf') return 'pdf';
+  if (ext === 'ppt' || ext === 'pptx') return 'ppt';
+  if (ext === 'doc' || ext === 'docx') return 'doc';
+  if (ext === 'zip' || ext === 'rar' || ext === '7z') return 'zip';
+  return '';
+}
+function statusName(s) {
+  return s === 'APPROVED' ? '已发布' : s === 'PENDING' ? '待审核' : s === 'REJECTED' ? '已驳回' : (s || '—');
+}
+function fmtTime(t) {
+  if (!t) return '';
+  return String(t).replace('T', ' ').slice(0, 16);
+}
+
+function rowHtml(m, mode) {
+  const ext = extOf(m.fileName || m.title);
+  const badge = mode === 'library' || mode === 'pending'
+    ? '<span class="badge ' + esc(m.status) + '">' + statusName(m.status) + '</span>' : '';
+  let acts = '';
+  if (m.status === 'PENDING') {
+    acts += '<button class="btn-s ok" data-pass="' + m.id + '">通过</button>' +
+            '<button class="btn-s no" data-reject="' + m.id + '">打回</button>';
+  }
+  acts += '<button class="btn-s" data-dl="' + m.id + '">下载</button>';
+
+  return '<div class="row" data-id="' + m.id + '">' +
+      '<div class="ico ' + icoClass(ext) + '">' + esc(ext || 'file') + '</div>' +
+      '<div class="txt"><b title="' + esc(m.title) + '">' + esc(m.title) + '</b>' +
+        '<span>' + esc(m.categoryName || '未分类') + ' · ' + esc(m.sizeText || '') + ' · ' +
+        esc(m.uploaderName || '未知上传者') + ' · ' + fmtTime(m.createdAt) + '</span></div>' +
+      badge + '<div class="acts">' + acts + '</div>' +
+    '</div>';
+}
+
+function bindRows(root) {
+  root.addEventListener('click', async e => {
+    const pass = e.target.closest('[data-pass]');
+    const rej = e.target.closest('[data-reject]');
+    const dl = e.target.closest('[data-dl]');
+    try {
+      if (pass) return await audit(pass.dataset.pass, true);
+      if (rej) return await audit(rej.dataset.reject, false);
+      if (dl) return await download(dl.dataset.dl, dl);
+    } catch (err) { toast(err.message, 'bad'); }
+  }, { once: false });
+}
+
+/* ================= 审核 / 下载 ================= */
+async function audit(id, pass) {
+  let remark = '';
+  if (!pass) {
+    remark = prompt('打回原因（会展示给上传者，可留空）：', '内容不符合要求，请补充后再传');
+    if (remark === null) return;
+  }
+  const d = await api('/admin/materials/' + id + '/audit', { method: 'POST', body: { pass, remark } });
+  toast(pass ? '已通过：' + d.title : '已打回：' + d.title, pass ? '' : 'warn');
+  loadPending();
+  if ($('#v-overview').classList.contains('on')) loadOverview();
+  if ($('#v-library').classList.contains('on')) loadLibrary(libPage);
+}
+
+async function download(id, btn) {
+  const old = btn.textContent;
+  btn.disabled = true; btn.textContent = '准备中';
+  try {
+    const d = await api('/materials/' + id + '/download');
+    window.open(d.url, '_blank', 'noopener');
+    btn.textContent = '已开始';
+  } finally {
+    setTimeout(() => { btn.disabled = false; btn.textContent = old; }, 1600);
+  }
+}
+
+/* ================= 上传 ================= */
+const drop = $('#drop'), fileInput = $('#file');
+drop.addEventListener('click', () => fileInput.click());
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', e => {
+  e.preventDefault(); drop.classList.remove('over');
+  if (e.dataTransfer.files.length) { fileInput.files = e.dataTransfer.files; showPicked(); }
+});
+fileInput.addEventListener('change', showPicked);
+function showPicked() {
+  const f = fileInput.files[0];
+  $('#picked').textContent = f ? ('已选择：' + f.name + '（' + (f.size / 1048576).toFixed(1) + ' MB）') : '';
+  if (f && !$('#tTitle').value) $('#tTitle').value = f.name.replace(/\.[^.]+$/, '');
+}
+
+$('#upForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = fileInput.files[0];
+  if (!f) return toast('先选一个文件', 'bad');
+  const title = $('#tTitle').value.trim();
+  if (!title) return toast('标题不能为空', 'bad');
+  if (f.size > 20 * 1024 * 1024) return toast('文件超过 20MB，先压缩一下', 'bad');
+
+  const fd = new FormData();
+  fd.append('file', f);
+  fd.append('title', title);
+  fd.append('description', $('#tDesc').value.trim());
+  if ($('#tCat').value) fd.append('categoryId', $('#tCat').value);
+  fd.append('course', $('#tCourse').value.trim());
+  fd.append('tags', $('#tTags').value.trim());
+
+  const btn = $('#upBtn');
+  btn.disabled = true; btn.textContent = '正在上传…';
+  try {
+    const d = await api('/materials', { method: 'POST', body: fd });
+    toast('上传成功，已进入待审核：' + d.title);
+    $('#upForm').reset();
+    $('#picked').textContent = '';
+    switchView('pending');
+  } catch (err) {
+    toast(err.message, 'bad');
+  } finally {
+    btn.disabled = false; btn.textContent = '提交上传';
+  }
+});
+
+/* ================= 启动 ================= */
+(async function boot() {
+  const token = sessionStorage.getItem(TOKEN_KEY);
+  if (!token) return;
+  try {
+    const me = await api('/auth/me');
+    if (me.role !== 'ADMIN' && me.role !== 'TEACHER') return signOut(true);
+    sessionStorage.setItem(USER_KEY, JSON.stringify({ name: me.realName, role: me.roleName, role0: me.role }));
+    enterApp();
+  } catch (e) { signOut(true); }
+})();
+</script>
+
+<script>
+window.addEventListener('load', function(){
+  setTimeout(function(){
+    document.getElementById('login').style.display='none';
+    document.getElementById('app').classList.add('on');
+    document.getElementById('meName').textContent='管理员';
+    document.getElementById('meRole').textContent='系统管理员';
+    document.getElementById('apiHost').textContent='localhost:8080/api';
+    try { switchView('cats'); } catch(e) { console.log(e); }
+  }, 400);
+});
+</script>
+</body>
+</html>

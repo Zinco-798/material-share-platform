@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>星链 Link · 登录 / 注册</title>
+<link rel="icon" href="data:," />
+<style>
+  :root{
+    --emerald-50:#ecfeff; --emerald-100:#cffafe; --emerald-400:#22d3ee;
+    --emerald-500:#06b6d4; --emerald-600:#0891b2; --teal-600:#0e7490;
+    --gray-100:#f3f4f6; --gray-200:#e5e7eb; --gray-300:#d1d5db;
+    --gray-400:#9ca3af; --gray-500:#6b7280; --gray-700:#374151; --gray-900:#111827;
+    --red-50:#fef2f2; --red-100:#fee2e2; --red-600:#dc2626;
+    --amber-50:#fffbeb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    color:var(--gray-900);
+    background:#041226;
+    -webkit-font-smoothing:antialiased;
+  }
+  .page{min-height:100vh;display:flex;position:relative;overflow:hidden;
+    background:linear-gradient(160deg,#041226 0%,#071a33 40%,#0a2540 72%,#0d3b5c 100%)}
+  /* 全屏光晕与网格：铺满整个视口，不再只在一侧 */
+  .page::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(700px 520px at 12% 18%,rgba(34,211,238,.16),transparent 62%),
+      radial-gradient(760px 560px at 88% 82%,rgba(8,145,178,.14),transparent 60%),
+      radial-gradient(520px 420px at 60% 8%,rgba(6,182,212,.10),transparent 65%);
+    animation:bgDrift 18s ease-in-out infinite alternate}
+  @keyframes bgDrift{0%{transform:scale(1) translate(0,0)}100%{transform:scale(1.08) translate(-2%,1%)}}
+  .page::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+    background-size:56px 56px;
+    -webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 45%,#000 10%,transparent 78%);
+    mask-image:radial-gradient(ellipse 80% 70% at 50% 45%,#000 10%,transparent 78%)}
+
+  /* ---------- 返回首页 ---------- */
+  .back{
+    position:absolute;top:16px;left:16px;z-index:20;display:inline-flex;align-items:center;gap:8px;
+    padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.22);color:#e5e7eb;
+    font-size:14px;text-decoration:none;backdrop-filter:blur(6px);
+    transition:background .2s,border-color .2s;
+  }
+  .back:hover{background:rgba(255,255,255,.18);border-color:#22d3ee;color:#fff}
+  .back svg{width:18px;height:18px}
+
+  /* ---------- 左侧品牌区 ---------- */
+  .brand{
+    display:none;position:relative;overflow:hidden;color:#fff;
+    background:transparent;
+  }
+  /* 边缘压暗，让中间的内容更聚焦 */
+  .brand::after{
+    content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:radial-gradient(ellipse 95% 75% at 30% 38%,transparent 38%,rgba(2,8,20,.5) 100%);
+  }
+  .blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;animation:blobFloat 16s ease-in-out infinite}
+  .blob.a{top:-10%;left:-8%;width:420px;height:420px;background:#22d3ee}
+  .blob.b{bottom:-12%;right:-6%;width:380px;height:380px;background:#0891b2;animation-delay:-5s}
+  .blob.c{top:40%;left:34%;width:300px;height:300px;background:#0891b2;opacity:.32;animation-delay:-9s}
+  @keyframes blobFloat{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(16px,-20px) scale(1.07)}}
+  /* 淡网格：只在内容区可见 */
+  .brand-grid{
+    position:absolute;inset:0;z-index:1;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+    background-size:48px 48px;
+    -webkit-mask-image:radial-gradient(ellipse 80% 70% at 30% 40%,#000 18%,transparent 76%);
+    mask-image:radial-gradient(ellipse 80% 70% at 30% 40%,#000 18%,transparent 76%);
+  }
+  .brand-inner{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;height:100%;padding:0 64px;max-width:620px}
+  /* 品牌胶囊 */
+  .brand-logo{
+    display:inline-flex;align-items:center;gap:12px;align-self:flex-start;margin-bottom:32px;
+    padding:8px 18px 8px 10px;border-radius:999px;
+    background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  }
+  .logo-box{
+    width:48px;height:48px;border-radius:14px;flex-shrink:0;
+    background:#fff url('logo.png') center/100% 100% no-repeat;
+    box-shadow:0 8px 20px -6px rgba(34,211,238,.25);
+  }
+  .brand-name{font-size:19px;font-weight:800;letter-spacing:.02em}
+  .brand h1{font-size:clamp(2rem,3.6vw,2.85rem);line-height:1.18;font-weight:800;letter-spacing:-.02em;margin-bottom:16px}
+  .brand-sub{font-size:17px;color:rgba(248,250,252,.85);max-width:420px;line-height:1.7}
+  /* 功能条：玻璃卡片 + 图标块 */
+  .features{display:flex;flex-direction:column;gap:14px;margin-top:34px;max-width:470px}
+  .feature{
+    display:grid;grid-template-columns:56px 1fr;column-gap:18px;align-items:center;
+    padding:18px 20px;border-radius:16px;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    transition:transform .25s ease,background .25s ease;
+  }
+  .feature:hover{transform:translateY(-2px);background:rgba(255,255,255,.12)}
+  .feature .fi{
+    width:56px;height:56px;border-radius:14px;display:grid;place-items:center;flex-shrink:0;
+    background:linear-gradient(135deg,rgba(34,211,238,.30),rgba(8,145,178,.26));
+    border:1px solid rgba(255,255,255,.16);
+  }
+  .feature .fi svg{width:24px;height:24px;color:#cffafe}
+  .feature strong{display:block;font-size:16px;font-weight:700;line-height:1.3;margin-bottom:3px}
+  .feature p{font-size:14px;color:rgba(248,250,252,.72);line-height:1.5;margin:0;text-wrap:pretty}
+  .wave{position:absolute;left:0;right:0;bottom:0;z-index:1;line-height:0;opacity:.5;pointer-events:none}
+  .wave svg{width:100%;height:auto;display:block}
+
+  /* ---------- 右侧表单区 ---------- */
+  .form-side{
+    flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:32px;position:relative;z-index:2;
+    background:transparent;
+  }
+  .form-wrap{width:100%;max-width:440px}
+  /* 小屏顶部的紧凑品牌区（大屏隐藏） */
+  .m-hero{
+    display:none;position:relative;overflow:hidden;color:#fff;
+    border-radius:20px;padding:22px 22px 20px;margin-bottom:18px;
+    background:linear-gradient(145deg,#041226 0%,#071a33 40%,#0d3b5c 100%);
+    box-shadow:0 20px 40px -28px rgba(4,21,15,.8);
+  }
+  .m-hero .blob{filter:blur(46px);opacity:.45}
+  .m-hero .blob.a{top:-40%;left:-20%;width:220px;height:220px}
+  .m-hero .blob.c{top:20%;left:55%;width:180px;height:180px;opacity:.3}
+  .m-hero .brand-grid{opacity:.9}
+  .m-hero-inner{position:relative;z-index:2}
+  .m-hero .brand-logo{margin-bottom:14px;padding:6px 14px 6px 7px;gap:9px}
+  .m-hero .logo-box{width:34px;height:34px;border-radius:10px}
+  .m-hero .brand-name{font-size:16px}
+  .m-hero h2{margin:0 0 6px;font-size:21px;font-weight:800;letter-spacing:-.01em;line-height:1.25}
+  .m-hero p{margin:0;font-size:13.5px;line-height:1.55;color:rgba(248,250,252,.8)}
+
+  .card{
+    background:#fff;border-radius:24px;border:1px solid var(--gray-100);
+    box-shadow:0 30px 60px -40px rgba(15,23,42,.25),0 2px 6px rgba(15,23,42,.03);
+    padding:32px;min-height:500px;display:flex;flex-direction:column;
+    position:relative;overflow:visible;
+  }
+  .panel{display:flex;flex-direction:column;height:100%;flex:1}
+  .hidden{display:none!important}
+  .fade-in{animation:fadeIn .28s ease-out}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* 进度条 */
+  .progress{display:flex;gap:8px;margin-bottom:24px}
+  .progress i{flex:1;height:8px;border-radius:999px;background:var(--gray-200);transition:background .3s}
+  .progress i.on{background:var(--emerald-500)}
+
+  .head{text-align:center;margin-bottom:24px}
+  .head h2{font-size:24px;font-weight:700;margin-bottom:8px}
+  .head p{font-size:15px;color:var(--gray-500)}
+
+  /* 错误提示 */
+  .alert{
+    display:none;align-items:center;gap:8px;padding:12px 16px;border-radius:12px;
+    background:var(--red-50);color:var(--red-600);font-size:14px;margin-bottom:16px;
+  }
+  .alert.show{display:flex}
+  .alert .dot{
+    width:20px;height:20px;border-radius:50%;background:var(--red-100);
+    display:grid;place-items:center;font-size:12px;font-weight:700;flex-shrink:0;
+  }
+  .alert.ok{background:var(--emerald-50);color:#0e7490}
+  .alert.ok .dot{background:var(--emerald-100)}
+
+  form{display:flex;flex-direction:column;gap:16px;flex:1}
+  .field{display:flex;flex-direction:column}
+  .field-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+  @media (max-width:560px){ .field-row{grid-template-columns:1fr} }
+  label{font-size:14px;font-weight:600;color:var(--gray-700);margin-bottom:8px}
+  /* 图标与输入框包在一层壳里，聚焦时整壳发光 */
+  .ipt{
+    position:relative;display:flex;align-items:center;gap:10px;height:46px;
+    padding:0 14px 0 12px;border:1.5px solid var(--gray-200);border-radius:12px;
+    background:#fff;transition:border-color .2s ease,box-shadow .2s ease;
+  }
+  .ipt:focus-within{border-color:var(--emerald-500);box-shadow:0 0 0 4px rgba(34,211,238,.14)}
+  .ipt .lead{
+    position:static;width:18px;height:18px;flex-shrink:0;
+    color:var(--gray-400);display:grid;place-items:center;pointer-events:none;
+    transition:color .2s ease;
+  }
+  .ipt:focus-within .lead{color:var(--emerald-600)}
+  .ipt .lead svg{width:18px;height:18px;display:block}
+  input[type=text],input[type=email],input[type=password]{
+    flex:1;min-width:0;height:100%;padding:0;
+    border:0;border-radius:0;outline:none;
+    font-size:15px;color:var(--gray-900);background:transparent;
+    font-family:inherit;
+  }
+  input::placeholder{color:#9ca3af}
+  input.has-tail{padding-right:2px}
+  .eye{
+    position:static;flex-shrink:0;margin-left:-2px;background:none;border:0;padding:4px;cursor:pointer;
+    color:var(--gray-400);display:grid;place-items:center;border-radius:8px;
+    transition:color .15s,background .15s;
+  }
+  .eye:hover{color:var(--gray-700);background:var(--gray-100)}
+  .eye svg{width:18px;height:18px;display:block}
+
+  /* 验证码一行 */
+  .code-row{display:flex;gap:10px}
+  .code-row .ipt{flex:1}
+  .send-code{
+    flex:0 0 auto;min-width:118px;height:46px;padding:0 16px;border:0;border-radius:12px;
+    background:var(--emerald-500);color:#fff;font-size:14px;font-weight:600;
+    font-family:inherit;cursor:pointer;white-space:nowrap;
+    box-shadow:0 6px 16px -8px rgba(34,211,238,.8);
+    transition:background .18s,transform .15s,box-shadow .18s;
+  }
+  .send-code:hover:not(:disabled){background:var(--emerald-600);transform:translateY(-1px)}
+  .send-code:disabled{background:var(--gray-300);color:#fff;cursor:not-allowed;box-shadow:none}
+
+  /* ---------- 登录方式切换 ---------- */
+  .seg{
+    position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    padding:4px;margin-bottom:22px;border-radius:14px;
+    background:var(--gray-100);border:1px solid var(--gray-200);
+  }
+  .seg-thumb{
+    position:absolute;top:4px;left:4px;width:calc(50% - 4px);height:calc(100% - 8px);
+    border-radius:10px;background:#fff;pointer-events:none;
+    box-shadow:0 2px 6px rgba(15,23,42,.10),0 1px 2px rgba(15,23,42,.05);
+    transition:transform .3s cubic-bezier(.4,0,.2,1);
+  }
+  .seg[data-tab="wx"] .seg-thumb{transform:translateX(100%)}
+  .seg-btn{
+    position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    height:38px;padding:0;border:0;border-radius:10px;background:none;cursor:pointer;
+    font-family:inherit;font-size:14px;font-weight:600;color:var(--gray-500);
+    transition:color .25s ease;
+  }
+  .seg-btn svg{width:17px;height:17px;color:var(--gray-400);transition:color .25s ease}
+  .seg-btn.on{color:var(--gray-900)}
+  .seg-btn.on svg{color:var(--emerald-600)}
+  .seg-btn.on[data-tab="wx"] svg{color:#0aa855}
+
+  .tabpane{flex:1;display:flex;flex-direction:column;gap:16px}
+  .tabpane.hidden{display:none!important}
+
+  /* ---------- 微信登录 ---------- */
+  .wx-card{
+    position:relative;overflow:hidden;width:100%;cursor:pointer;text-align:left;
+    display:grid;grid-template-columns:58px minmax(0,1fr) 18px;column-gap:15px;align-items:center;
+    padding:20px;border-radius:16px;font-family:inherit;
+    border:1px solid rgba(7,193,96,.26);
+    background:linear-gradient(135deg,#ecfeff 0%,#f0fdff 52%,#f0f9ff 100%);
+    transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+  }
+  .wx-card::after{
+    content:"";position:absolute;right:-40px;top:-56px;width:150px;height:150px;border-radius:50%;
+    background:radial-gradient(circle,rgba(8,145,178,.16),transparent 68%);pointer-events:none;
+  }
+  .wx-card:hover{transform:translateY(-2px);border-color:rgba(7,193,96,.46);box-shadow:0 16px 32px -22px rgba(7,193,96,.85)}
+  .wx-card:active{transform:translateY(0)}
+  .wx-card:disabled{opacity:.62;cursor:not-allowed;transform:none;box-shadow:none}
+  .wx-ic{
+    position:relative;width:58px;height:58px;border-radius:17px;flex-shrink:0;
+    display:grid;place-items:center;color:#fff;
+    background:linear-gradient(135deg,#22d3ee 0%,#07c160 55%,#0891b2 100%);
+    box-shadow:0 10px 20px -10px rgba(7,193,96,.95);
+  }
+  .wx-ic svg{width:30px;height:30px}
+  .wx-t{display:block;font-size:16px;font-weight:700;color:#083b23;line-height:1.3;margin-bottom:4px}
+  .wx-s{display:block;font-size:12.5px;color:#4a7a5f;line-height:1.5}
+  .wx-card .arw{display:grid;place-items:center;color:#07c160}
+  .wx-card .arw svg{width:18px;height:18px}
+  .wx-note{
+    display:flex;align-items:flex-start;gap:8px;padding:11px 14px;border-radius:12px;
+    background:#ecfeff;border:1px dashed rgba(7,193,96,.30);
+    font-size:12.5px;color:#155e75;line-height:1.6;
+  }
+  .wx-note svg{width:15px;height:15px;flex-shrink:0;margin-top:2px;color:#0aa855}
+  .wx-hint{font-size:12px;color:var(--gray-400);line-height:1.65;text-align:center;margin-top:-4px}
+
+  .hint{font-size:12.5px;color:var(--gray-400);text-align:center;line-height:1.6;margin-top:-2px}
+  .hint b{color:var(--emerald-600);font-weight:600}
+
+  /* 学校下拉 */
+  .school-suggest{
+    position:absolute;z-index:12;top:calc(100% + 4px);left:0;right:0;
+    background:#fff;border:1px solid var(--gray-200);border-radius:12px;
+    box-shadow:0 16px 34px -16px rgba(15,23,42,.35);
+    max-height:212px;overflow:auto;display:none;
+  }
+  .school-suggest.show{display:block}
+  .school-suggest div{
+    padding:10px 14px;font-size:14px;color:var(--gray-700);cursor:pointer;
+    border-bottom:1px solid var(--gray-100);
+  }
+  .school-suggest div:last-child{border-bottom:0}
+  .school-suggest div:hover{background:var(--gray-100)}
+  .school-suggest .empty{color:var(--gray-400);cursor:default}
+
+  /* 勾选 */
+  .agree{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--gray-500);line-height:1.6}
+  .agree input{
+    appearance:none;width:16px;height:16px;margin-top:2px;flex-shrink:0;
+    border:1.5px solid var(--gray-300);border-radius:4px;background:#fff;cursor:pointer;
+    transition:background .15s,border-color .15s;position:relative;
+  }
+  .agree input:checked{background:var(--emerald-500);border-color:var(--emerald-500)}
+  .agree input:checked::after{
+    content:"";position:absolute;left:4.5px;top:1.5px;width:5px;height:9px;
+    border:2px solid #fff;border-top:0;border-left:0;transform:rotate(42deg);
+  }
+  .agree label{margin:0;font-size:13px;font-weight:400;color:var(--gray-500);cursor:pointer}
+  .agree a{color:var(--emerald-600);text-decoration:none;font-weight:500}
+  .agree a:hover{color:#0e7490;text-decoration:underline}
+
+  .row-between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .remember{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:var(--gray-400)}
+  .remember input{
+    appearance:none;width:16px;height:16px;border:1.5px solid var(--gray-300);
+    border-radius:4px;background:#fff;cursor:pointer;position:relative;transition:all .15s;
+  }
+  .remember input:checked{background:var(--emerald-500);border-color:var(--emerald-500)}
+  .remember input:checked::after{
+    content:"";position:absolute;left:4.5px;top:1.5px;width:5px;height:9px;
+    border:2px solid #fff;border-top:0;border-left:0;transform:rotate(42deg);
+  }
+  .link-btn{
+    background:none;border:0;padding:0;color:var(--emerald-600);font-size:14px;
+    font-weight:500;font-family:inherit;cursor:pointer;
+  }
+  .link-btn:hover{color:#0e7490;text-decoration:underline}
+
+  .primary{
+    width:100%;height:48px;border:0;border-radius:12px;
+    background:linear-gradient(135deg,#22d3ee 0%,#0e7490 60%,#0891b2 100%);
+    color:#fff;font-size:16px;font-weight:600;letter-spacing:.02em;font-family:inherit;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    box-shadow:0 8px 22px -8px rgba(34,211,238,.85);
+    transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;margin-top:4px;
+  }
+  .primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 30px -10px rgba(34,211,238,.9);filter:brightness(1.03)}
+  .primary:active:not(:disabled){transform:translateY(0);box-shadow:0 6px 16px -8px rgba(34,211,238,.8)}
+  .primary:disabled{opacity:.72;cursor:not-allowed;box-shadow:none}
+  .primary svg{width:18px;height:18px}
+  .spin{
+    width:16px;height:16px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.35);border-top-color:#fff;
+    animation:spin .7s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .btn-row{display:flex;gap:12px;margin-top:4px}
+  .btn-row .primary{margin-top:0;flex:1;width:auto}
+  .ghost{
+    flex:1;min-width:104px;height:46px;border:1px solid var(--gray-300);border-radius:12px;background:#fff;
+    color:var(--gray-700);font-size:16px;font-family:inherit;cursor:pointer;white-space:nowrap;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    transition:background .18s,border-color .18s;
+  }
+  .ghost:hover{background:var(--gray-100);border-color:var(--gray-400)}
+  .ghost svg{width:16px;height:16px}
+
+  .foot{
+    margin-top:auto;padding-top:24px;border-top:1px solid var(--gray-100);
+    text-align:center;font-size:14px;color:var(--gray-500);
+  }
+  .foot button{margin-left:2px}
+
+  /* 协议弹窗 */
+  .modal{
+    position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+    background:rgba(17,24,39,.45);padding:24px;backdrop-filter:blur(2px);
+  }
+  .modal.show{display:flex}
+  .modal-box{
+    background:#fff;border-radius:20px;max-width:480px;width:100%;padding:28px;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,.35);max-height:70vh;overflow:auto;
+  }
+  .modal-box h3{font-size:18px;margin-bottom:12px}
+  .modal-box p{font-size:14px;color:var(--gray-500);line-height:1.8;margin-bottom:10px}
+  .modal-box button{
+    margin-top:8px;width:100%;height:42px;border:0;border-radius:12px;
+    background:var(--emerald-500);color:#fff;font-family:inherit;font-size:15px;cursor:pointer;
+  }
+
+  @media (min-width:1024px){
+    .brand{display:flex;width:50%}
+    .m-hero{display:none}
+  }
+  @media (min-width:1024px) and (max-width:1240px){
+    .brand-inner{padding:0 44px}
+    .brand h1{font-size:2rem}
+  }
+  @media (max-width:1023px){
+    .form-side{padding:62px 20px 40px}
+    .card{padding:26px;min-height:auto;border-radius:20px}
+    .brand-sub,.features{display:none}
+    .m-hero{display:block}
+  }
+  @media (max-width:420px){
+    .form-side{padding:60px 14px 32px}
+    .card{padding:20px}
+    .m-hero{padding:18px 18px 16px;border-radius:16px}
+    .m-hero h2{font-size:19px}
+    .code-row{gap:8px}
+    .send-code{min-width:96px;padding:0 12px;font-size:13px}
+  }
+@media (prefers-reduced-motion:reduce){.page::before{animation:none}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+  <symbol id="i-wechat" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" stroke="none">
+    <path d="M8.9 2.6C4.7 2.6 1.3 5.4 1.3 8.8c0 1.9 1.1 3.6 2.9 4.8l-.8 2.6 3-1.5c.8.2 1.6.3 2.5.3h.5a5.6 5.6 0 0 1-.2-1.4c0-3.3 3.3-6 7.3-6h.4C16.4 4.2 13 2.6 8.9 2.6ZM6.2 5.9a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 1 1 0-2.3Zm5.5 0a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 1 1 0-2.3Z"/>
+    <path d="M22.7 13.5c0-2.9-2.9-5.3-6.4-5.3s-6.4 2.4-6.4 5.3 2.9 5.3 6.4 5.3c.8 0 1.5-.1 2.2-.3l2.4 1.2-.7-2c1.5-1 2.5-2.5 2.5-4.2Zm-8.6-1.5a1 1 0 1 1 0 2 1 1 0 1 1 0-2Zm4.5 0a1 1 0 1 1 0 2 1 1 0 1 1 0-2Z"/>
+  </symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-school" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/><path d="M13 5v2M13 17v2M13 11v2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.7 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6A17.6 17.6 0 0 0 2 12s3.5 7 10 7a10.9 10.9 0 0 0 4.3-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m2 2 20 20"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></symbol>
+</svg>
+
+<div class="page">
+  <a class="back" id="backLink" href="home.html">
+    <svg><use href="#i-home"/></svg><span>返回首页</span>
+  </a>
+
+  <aside class="brand">
+    <div class="blob a"></div>
+    <div class="blob b"></div>
+    <div class="blob c"></div>
+    <div class="brand-grid" aria-hidden="true"></div>
+    <div class="brand-inner">
+      <div class="brand-logo">
+        <div class="logo-box"></div>
+        <span class="brand-name">星链 Link</span>
+      </div>
+      <h1 id="brandTitle">资料成链<br />知识成云</h1>
+      <p class="brand-sub" id="brandSub">登录你的星链账号，继续探索知识海洋</p>
+      <div class="features">
+        <div class="feature">
+          <span class="fi"><svg><use href="#i-book"/></svg></span>
+          <div>
+            <strong>资料共享</strong>
+            <p>100 份课程资料，管理员统一整理，点开即用</p>
+          </div>
+        </div>
+        <div class="feature">
+          <span class="fi"><svg><use href="#i-grid"/></svg></span>
+          <div>
+            <strong>知识成链</strong>
+            <p>8 门课程 · 27 专题 · 156 条知识点</p>
+          </div>
+        </div>
+        <div class="feature">
+          <span class="fi"><svg><use href="#i-shield"/></svg></span>
+          <div>
+            <strong>免密登录</strong>
+            <p>邮箱验证码或微信授权，不用记密码</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wave">
+      <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <path d="M0 120L60 110C120 100 240 80 360 70C480 60 600 60 720 65C840 70 960 80 1080 85C1200 90 1320 90 1380 90L1440 90V120H1380C1320 120 1200 120 1080 120C960 120 840 120 720 120C600 120 480 120 360 120C240 120 120 120 60 120H0Z" fill="rgba(255,255,255,0.10)"/>
+      </svg>
+    </div>
+  </aside>
+
+  <main class="form-side">
+    <div class="form-wrap">
+      <div class="m-hero">
+        <div class="blob a"></div>
+        <div class="blob c"></div>
+        <div class="brand-grid" aria-hidden="true"></div>
+        <div class="m-hero-inner">
+          <div class="brand-logo">
+            <div class="logo-box"></div><span class="brand-name">星链 Link</span>
+          </div>
+          <h2 id="mTitle">资料成链 · 知识成云</h2>
+          <p id="mSub">登录你的星链账号，继续探索知识海洋</p>
+        </div>
+      </div>
+
+      <div class="card">
+
+        <!-- ===== 登录 ===== -->
+        <section class="panel" id="panelLogin">
+          <div class="head">
+            <h2>欢迎回来</h2>
+            <p>用邮箱验证码，或者微信，一步进入</p>
+          </div>
+          <div class="alert" id="loginAlert"><span class="dot">!</span><span id="loginAlertText"></span></div>
+
+          <div class="seg" id="loginSeg" data-tab="mail" role="tablist" aria-label="登录方式">
+            <span class="seg-thumb" aria-hidden="true"></span>
+            <button type="button" class="seg-btn on" data-tab="mail" role="tab" aria-selected="true">
+              <svg><use href="#i-mail"/></svg><span>邮箱验证码</span>
+            </button>
+            <button type="button" class="seg-btn" data-tab="wx" role="tab" aria-selected="false">
+              <svg><use href="#i-wechat"/></svg><span>微信登录</span>
+            </button>
+          </div>
+
+          <!-- 邮箱验证码 -->
+          <form id="loginForm" class="tabpane" novalidate>
+            <div class="field">
+              <label for="loginEmail">邮箱</label>
+              <div class="ipt">
+                <span class="lead"><svg><use href="#i-mail"/></svg></span>
+                <input id="loginEmail" type="email" placeholder="your@email.com" autocomplete="username" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="loginCode">验证码</label>
+              <div class="code-row">
+                <div class="ipt">
+                  <span class="lead"><svg><use href="#i-shield"/></svg></span>
+                  <input id="loginCode" type="text" placeholder="6 位验证码" inputmode="numeric" maxlength="6" autocomplete="one-time-code" />
+                </div>
+                <button type="button" class="send-code" id="loginSendBtn">发送验证码</button>
+              </div>
+            </div>
+            <div class="agree">
+              <input id="loginAgree" type="checkbox" />
+              <label for="loginAgree">我已阅读并同意 <a href="#" data-doc="terms">《用户协议》</a> 和 <a href="#" data-doc="privacy">《隐私政策》</a></label>
+            </div>
+            <button type="submit" class="primary" id="loginBtn">
+              <span>登录</span><svg><use href="#i-arrow-right"/></svg>
+            </button>
+            <p class="hint">首次用这个邮箱会 <b>自动创建账号</b>，不用设密码</p>
+            <button type="button" id="demoLoginBtn" style="width:100%;margin-top:12px;padding:11px;border:1px dashed #22d3ee;border-radius:10px;background:#ecfeff;color:#0e7490;font-size:12.5px;font-weight:700;cursor:pointer">用课程演示账号进入（无需邮箱）</button>
+          </form>
+
+          <!-- 微信登录 -->
+          <div class="tabpane hidden" id="loginWxPane">
+            <button type="button" class="wx-card" id="wxLoginBtn">
+              <span class="wx-ic"><svg><use href="#i-wechat"/></svg></span>
+              <span>
+                <span class="wx-t">微信授权登录</span>
+                <span class="wx-s">跳转微信确认后自动返回，无需记密码</span>
+              </span>
+              <span class="arw"><svg><use href="#i-arrow-right"/></svg></span>
+            </button>
+            <div class="wx-note">
+              <svg><use href="#i-shield"/></svg>
+              <span>只获取微信昵称与头像，不会读取聊天记录或好友列表</span>
+            </div>
+            <p class="wx-hint">首次微信登录会自动创建账号，昵称和头像直接取自微信</p>
+            <div class="agree">
+              <input id="wxAgree" type="checkbox" />
+              <label for="wxAgree">我已阅读并同意 <a href="#" data-doc="terms">《用户协议》</a> 和 <a href="#" data-doc="privacy">《隐私政策》</a></label>
+            </div>
+            <div class="foot" style="margin-top:auto">
+              微信不便？
+              <button type="button" class="link-btn" data-tabto="mail">改用邮箱验证码</button>
+            </div>
+          </div>
+
+          <div class="foot" id="loginFoot">
+            还没有账号？
+            <button type="button" class="link-btn" data-go="register">立即注册</button>
+          </div>
+        </section>
+
+        <!-- ===== 注册 ===== -->
+        <section class="panel hidden" id="panelRegister">
+          <div class="head">
+            <h2>创建账号</h2>
+            <p>起个昵称，验证邮箱，就可以开始了</p>
+          </div>
+          <div class="alert" id="regAlert"><span class="dot">!</span><span id="regAlertText"></span></div>
+          <form id="regForm" novalidate>
+            <div class="field">
+              <label for="regName">昵称</label>
+              <div class="ipt">
+                <span class="lead"><svg><use href="#i-user"/></svg></span>
+                <input id="regName" type="text" placeholder="输入你的昵称" maxlength="20" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="regEmail">邮箱</label>
+              <div class="ipt">
+                <span class="lead"><svg><use href="#i-mail"/></svg></span>
+                <input id="regEmail" type="email" placeholder="your@email.com" autocomplete="email" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="regCode">验证码</label>
+              <div class="code-row">
+                <div class="ipt">
+                  <span class="lead"><svg><use href="#i-shield"/></svg></span>
+                  <input id="regCode" type="text" placeholder="6 位验证码" inputmode="numeric" maxlength="6" autocomplete="one-time-code" />
+                </div>
+                <button type="button" class="send-code" id="regSendBtn">发送验证码</button>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="regSchool">学校（选填）</label>
+                <div class="ipt" style="position:relative">
+                  <span class="lead"><svg><use href="#i-school"/></svg></span>
+                  <input id="regSchool" type="text" placeholder="输入学校名称搜索" autocomplete="off" />
+                  <div class="school-suggest" id="schoolSuggest"></div>
+                </div>
+              </div>
+              <div class="field">
+                <label for="regInvite">邀请码（选填）</label>
+                <div class="ipt">
+                  <span class="lead"><svg><use href="#i-ticket"/></svg></span>
+                  <input id="regInvite" type="text" placeholder="输入邀请码" maxlength="16" />
+                </div>
+              </div>
+            </div>
+            <div class="agree">
+              <input id="regAgree" type="checkbox" />
+              <label for="regAgree">我已阅读并同意 <a href="#" data-doc="terms">《用户协议》</a> 和 <a href="#" data-doc="privacy">《隐私政策》</a></label>
+            </div>
+            <button type="submit" class="primary" id="regSubmitBtn">
+              <span>注册并登录</span><svg><use href="#i-arrow-right"/></svg>
+            </button>
+          </form>
+          <div class="foot">
+            已有账号？
+            <button type="button" class="link-btn" data-go="login">立即登录</button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="modal" id="docModal">
+  <div class="modal-box">
+    <h3 id="docTitle">用户协议</h3>
+    <p id="docBody"></p>
+    <button type="button" id="docClose">我知道了</button>
+  </div>
+</div>
+
+<script src="sdk-inline.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var PUBLIC_CONFIG = {
+    endpoint: "https://mp-api.app.workbuddy.host",
+    oauthRelayBaseUrl: "https://www.workbuddy.cn/v2/as/genie-baas/oauth",
+    publishableKey: "wbpk_DO4euFLjpguX0gcm7e7sku_WsON6cIPzM503q4W0q3JoL05SUuD15l8"
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var cloud = null;
+
+  /* 验证码挑战保存在事件处理之外，重试时不能重新 sendOtp */
+  var loginOtp = null;       // { email, verificationId }
+  var regOtp = null;         // { email, verificationId, isExistingUser }
+  var timers = {};
+
+  var KEY_REMEMBER = 'xl_remember_email';
+  var KEY_DRAFT = 'xl_register_draft';
+  var KEY_NICK = 'xl_nickname';
+
+  var SCHOOLS = ['西安欧亚学院','西安交通大学','西安电子科技大学','西北工业大学','陕西师范大学','西北大学','长安大学','西安理工大学','西安建筑科技大学','西安邮电大学','西安石油大学','西安科技大学','西安工业大学','西安财经大学','西安外国语大学','陕西科技大学','西北政法大学','西安医学院','西安文理学院','宝鸡文理学院','咸阳师范学院','渭南师范学院','延安大学','榆林学院','安康学院'];
+
+  /* ---------- 通用 ---------- */
+  function alertBox(box, text, kind) {
+    var el = $(box);
+    var t = $(box + 'Text');
+    if (!text) { el.classList.remove('show', 'ok'); return; }
+    if (t) t.textContent = text;
+    el.classList.add('show');
+    el.classList.toggle('ok', kind === 'ok');
+    var dot = el.querySelector('.dot');
+    if (dot) dot.textContent = kind === 'ok' ? '✓' : '!';
+  }
+  function clearAlert(box) { alertBox(box, ''); }
+
+  function errText(err) {
+    if (!err) return '操作失败，请稍后重试';
+    var m = err.message || String(err);
+    if (/per minute|receive up to|too many|rate limit|频繁/i.test(m)) return '验证码发送太频繁，请 1 分钟后再试';
+    if (/账号不存在|user not found|no such user|not exist/i.test(m)) return '该邮箱还没有注册，请先创建账号';
+    if (/password/i.test(m) && /incorrect|invalid|wrong|mismatch/i.test(m)) return '邮箱或密码不正确';
+    if (/expired|invalid.*(code|token)|verification.*(failed|invalid)/i.test(m)) return '验证码错误或已过期';
+    if (/network|fetch|Failed to fetch|timeout/i.test(m)) return '网络异常，请检查连接后重试';
+    if (/[a-zA-Z]{4,}/.test(m) && !/[\u4e00-\u9fa5]/.test(m)) return '操作失败，请稍后重试';
+    return m;
+  }
+
+  function busy(btn, on, label) {
+    var textEl = btn.querySelector('span');
+    if (on) {
+      btn.dataset.label = textEl ? textEl.textContent : '';
+      btn.disabled = true;
+      if (textEl) {
+        textEl.innerHTML = '<span class="spin" style="display:inline-block;vertical-align:-3px;margin-right:2px"></span>' + (label || '处理中...');
+      }
+    } else {
+      btn.disabled = false;
+      if (textEl) textEl.textContent = btn.dataset.label || label || '';
+    }
+  }
+
+  function startCountdown(btn, seconds) {
+    var key = btn.id;
+    if (timers[key]) clearInterval(timers[key]);
+    var left = seconds;
+    btn.disabled = true;
+    btn.textContent = left + '秒后重试';
+    timers[key] = setInterval(function () {
+      left -= 1;
+      if (left <= 0) {
+        clearInterval(timers[key]);
+        timers[key] = null;
+        btn.disabled = false;
+        btn.textContent = '重新获取';
+      } else {
+        btn.textContent = left + '秒后重试';
+      }
+    }, 1000);
+  }
+
+  /* ---------- 模式切换 ---------- */
+  var BRAND = {
+    login: { title: '资料成链<br />知识成云', sub: '登录你的星链账号，继续探索知识海洋' },
+    register: { title: '加入星链<br />开启共享之旅', sub: '和同学一起，让每一份资料都被找到' }
+  };
+
+  function go(mode) {
+    ['login', 'register'].forEach(function (m) {
+      var panel = $('panel' + m.charAt(0).toUpperCase() + m.slice(1));
+      panel.classList.toggle('hidden', m !== mode);
+      if (m === mode) {
+        panel.classList.remove('fade-in');
+        void panel.offsetWidth;
+        panel.classList.add('fade-in');
+      }
+    });
+    $('brandTitle').innerHTML = BRAND[mode].title;
+    $('brandSub').textContent = BRAND[mode].sub;
+    // 小屏品牌区跟同一套文案，只是把换行改成中点
+    var mT = $('mTitle'), mS = $('mSub');
+    if (mT) mT.innerHTML = BRAND[mode].title.replace(/\s*<br\s*\/?>\s*/i, ' · ');
+    if (mS) mS.textContent = BRAND[mode].sub;
+    try {
+      var url = new URL(location.href);
+      if (mode === 'login') url.searchParams.delete('mode');
+      else url.searchParams.set('mode', mode);
+      history.replaceState(null, '', url.toString());
+    } catch (e) {}
+    var first = document.querySelector('#panel' + mode.charAt(0).toUpperCase() + mode.slice(1) + ' input');
+    if (first) setTimeout(function () { first.focus(); }, 60);
+  }
+
+  /* ---------- 登录方式切换 ---------- */
+  function setLoginTab(tab) {
+    var seg = $('loginSeg');
+    if (!seg) return;
+    seg.setAttribute('data-tab', tab);
+    Array.prototype.forEach.call(seg.querySelectorAll('.seg-btn'), function (b) {
+      var on = b.getAttribute('data-tab') === tab;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $('loginForm').classList.toggle('hidden', tab !== 'mail');
+    $('loginWxPane').classList.toggle('hidden', tab !== 'wx');
+    $('loginFoot').classList.toggle('hidden', tab === 'wx');
+    clearAlert('loginAlert');
+    setTimeout(function () {
+      if (tab === 'mail') { $('loginEmail').focus(); } else { $('wxLoginBtn').focus(); }
+    }, 60);
+  }
+
+  /* ---------- 学校联想 ---------- */
+  function bindSchool() {
+    var input = $('regSchool');
+    var box = $('schoolSuggest');
+    function render() {
+      var kw = input.value.trim();
+      var list = SCHOOLS.filter(function (s) { return !kw || s.indexOf(kw) > -1; }).slice(0, 8);
+      if (!list.length) {
+        box.innerHTML = '<div class="empty">没有匹配的学校，可直接填写</div>';
+      } else {
+        box.innerHTML = list.map(function (s) {
+          return '<div data-school="' + s + '">' + s + '</div>';
+        }).join('');
+      }
+      box.classList.add('show');
+    }
+    input.addEventListener('focus', render);
+    input.addEventListener('input', render);
+    box.addEventListener('mousedown', function (e) {
+      var item = e.target.closest('[data-school]');
+      if (!item) return;
+      e.preventDefault();
+      input.value = item.getAttribute('data-school');
+      box.classList.remove('show');
+      saveDraft();
+    });
+    document.addEventListener('click', function (e) {
+      if (e.target !== input && !box.contains(e.target)) box.classList.remove('show');
+    });
+  }
+
+  /* ---------- 注册草稿（5 分钟） ---------- */
+  function saveDraft() {
+    try {
+      localStorage.setItem(KEY_DRAFT, JSON.stringify({
+        at: Date.now(),
+        name: $('regName').value,
+        email: $('regEmail').value,
+        school: $('regSchool').value,
+        invite: $('regInvite').value
+      }));
+    } catch (e) {}
+  }
+  function restoreDraft() {
+    try {
+      var raw = localStorage.getItem(KEY_DRAFT);
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      if (!d || Date.now() - d.at > 5 * 60 * 1000) { localStorage.removeItem(KEY_DRAFT); return; }
+      $('regName').value = d.name || '';
+      $('regEmail').value = d.email || '';
+      $('regSchool').value = d.school || '';
+      $('regInvite').value = d.invite || '';
+    } catch (e) {}
+  }
+
+  /* ---------- 校验 ---------- */
+  function isEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+
+  /* ---------- 微信 OAuth 回调 ---------- */
+  function cleanOAuthParams() {
+    try {
+      var u = new URL(location.href);
+      ['code', 'state', 'provider', 'provider_id', 'provider_code', 'error', 'error_description']
+        .forEach(function (k) { u.searchParams.delete(k); });
+      history.replaceState(null, '', u.toString());
+    } catch (e) {}
+  }
+
+  async function handleOAuthReturn() {
+    var q = new URLSearchParams(location.search);
+    if (!q.get('code') || !q.get('state')) return false;
+    var ok = false;
+    try {
+      var r1 = await cloud.auth.handleWechatWebCallback();
+      if (r1 && r1.data) ok = true;
+      else {
+        var r2 = await cloud.auth.handleOAuthCallback();
+        if (r2 && r2.data) ok = true;
+        else if (r2 && r2.error) throw r2.error;
+        else if (r1 && r1.error) throw r1.error;
+      }
+    } catch (err) {
+      alertBox('loginAlert', errText(err) || '微信登录未完成，请重新试一次');
+      cleanOAuthParams();
+      return false;
+    }
+    if (!ok) { cleanOAuthParams(); return false; }
+    try { localStorage.removeItem(KEY_REMEMBER); } catch (e) {}
+    alertBox('loginAlert', '微信登录成功，正在进入…', 'ok');
+    setTimeout(function () { location.replace(dest('home.html')); }, 600);
+    return true;
+  }
+
+  /* 带着分享码返回，分享码不能丢；登录前在哪个页面，就回哪个页面 */
+  function dest(page) {
+    var p = page || 'home.html';
+    try {
+      var back = new URLSearchParams(location.search).get('dest');
+      if (back && /^[A-Za-z0-9_-]+\.html$/.test(back)) p = back + location.search;
+    } catch (e) {}
+    try {
+      var sc = new URLSearchParams(location.search).get('sharecode');
+      if (sc && p.indexOf('sharecode=') < 0) p += (p.indexOf('?') > -1 ? '&' : '?') + 'sharecode=' + encodeURIComponent(sc);
+    } catch (e) {}
+    return p;
+  }
+
+  /* ---------- 启动：先看是不是微信授权跳回来，再看有没有既有会话 ---------- */
+  async function bootAuth() {
+    var q = new URLSearchParams(location.search);
+    if (q.get('code') && q.get('state')) {
+      await handleOAuthReturn();
+      return;
+    }
+    try {
+      var r = await cloud.auth.getSession();
+      if (r && r.data) location.replace(dest('home.html'));
+    } catch (e) {}
+  }
+
+  /* ---------- 初始化 ---------- */
+  function init() {
+    if (!window.WorkBuddyCloud || !window.WorkBuddyCloud.createWorkBuddyCloud) {
+      alertBox('loginAlert', '云端组件加载失败，请刷新页面重试');
+      return;
+    }
+    cloud = window.WorkBuddyCloud.createWorkBuddyCloud({
+      endpoint: PUBLIC_CONFIG.endpoint,
+      oauthRelayBaseUrl: PUBLIC_CONFIG.oauthRelayBaseUrl,
+      publishableKey: PUBLIC_CONFIG.publishableKey
+    });
+
+    // 返回链接保留分享码
+    var back = $('backLink');
+    back.href = 'home.html' + location.search;
+
+    bootAuth();
+
+    // 记住的邮箱
+    try {
+      var saved = localStorage.getItem(KEY_REMEMBER);
+      if (saved) $('loginEmail').value = saved;
+    } catch (e) {}
+
+    // URL 模式
+    var mode = new URLSearchParams(location.search).get('mode');
+    if (mode === 'register') go('register');
+
+    // 登录方式切换
+    Array.prototype.forEach.call(document.querySelectorAll('#loginSeg .seg-btn'), function (b) {
+      b.addEventListener('click', function () { setLoginTab(b.getAttribute('data-tab')); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tabto]'), function (b) {
+      b.addEventListener('click', function () { setLoginTab(b.getAttribute('data-tabto')); });
+    });
+    // 左右方向键切换，符合 tab 组件习惯
+    $('loginSeg').addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      setLoginTab($('loginSeg').getAttribute('data-tab') === 'mail' ? 'wx' : 'mail');
+    });
+
+    // 模式按钮
+    Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function (b) {
+      b.addEventListener('click', function () { go(b.getAttribute('data-go')); });
+    });
+
+    // 协议弹窗
+    var docText = {
+      terms: '本平台为西安欧亚学院《专业能力实训》课程作业演示项目。使用本平台即表示你同意：上传的资料须为本人有权分享的内容，不得上传涉密、侵权或违法材料；平台仅提供资料索引与存储，不对资料内容的准确性负责；如权利人提出异议，平台将下架相关内容。',
+      privacy: '注册时我们仅收集邮箱与昵称，用于账号识别与登录验证；邮箱验证码由 WorkBuddy 云服务发送，不会用于营销；上传文件的名称、大小与分类会记录在数据库中用于检索。你可以随时要求删除自己的账号与资料。'
+    };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-doc]'), function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        var k = a.getAttribute('data-doc');
+        $('docTitle').textContent = k === 'terms' ? '用户协议' : '隐私政策';
+        $('docBody').textContent = docText[k];
+        $('docModal').classList.add('show');
+      });
+    });
+    $('docClose').addEventListener('click', function () { $('docModal').classList.remove('show'); });
+    $('docModal').addEventListener('click', function (e) {
+      if (e.target === $('docModal')) $('docModal').classList.remove('show');
+    });
+
+    /* ================= 登录 · 邮箱验证码 ================= */
+    $('loginEmail').addEventListener('input', function () {
+      var v = $('loginEmail').value.trim();
+      if (loginOtp && loginOtp.email !== v) loginOtp = null;
+    });
+
+    $('loginSendBtn').addEventListener('click', async function () {
+      clearAlert('loginAlert');
+      var email = $('loginEmail').value.trim();
+      if (!email) { alertBox('loginAlert', '先填一下邮箱'); $('loginEmail').focus(); return; }
+      if (!isEmail(email)) { alertBox('loginAlert', '请输入有效的邮箱地址'); return; }
+      var btn = $('loginSendBtn');
+      btn.disabled = true;
+      btn.textContent = '发送中...';
+      try {
+        var sent = await cloud.auth.sendOtp({ email: email });
+        if (sent.error) {
+          btn.disabled = false;
+          btn.textContent = '发送验证码';
+          alertBox('loginAlert', errText(sent.error));
+          return;
+        }
+        loginOtp = {
+          email: email,
+          verificationId: sent.data.verificationId,
+          isExistingUser: !!sent.data.isExistingUser
+        };
+        startCountdown(btn, 60);
+        alertBox('loginAlert', sent.data.isExistingUser
+          ? '验证码已发到 ' + email + '，填进来就能登录'
+          : '验证码已发到 ' + email + '，验证通过会自动创建账号', 'ok');
+        $('loginCode').focus();
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = '发送验证码';
+        alertBox('loginAlert', errText(err));
+      }
+    });
+
+    $('loginForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      clearAlert('loginAlert');
+      var email = $('loginEmail').value.trim();
+      var code = $('loginCode').value.trim();
+      if (!email) { alertBox('loginAlert', '请填写邮箱'); return; }
+      if (!isEmail(email)) { alertBox('loginAlert', '请输入有效的邮箱地址'); return; }
+      if (!code) { alertBox('loginAlert', '请填写邮箱验证码'); return; }
+      if (!loginOtp || loginOtp.email !== email) {
+        alertBox('loginAlert', '验证码还没发送，或者邮箱改过了，请重新点「发送验证码」');
+        return;
+      }
+      if (!$('loginAgree').checked) { alertBox('loginAlert', '请先同意用户协议和隐私政策'); return; }
+
+      var btn = $('loginBtn');
+      busy(btn, true, '登录中...');
+      try {
+        var r = await cloud.auth.verifyOtp({
+          email: email,
+          verificationId: loginOtp.verificationId,
+          isExistingUser: loginOtp.isExistingUser,
+          token: code
+        });
+        if (r.error) { alertBox('loginAlert', errText(r.error)); return; }
+        try { localStorage.setItem(KEY_REMEMBER, email); } catch (err) {}
+        location.replace(dest('home.html'));
+      } catch (err) {
+        alertBox('loginAlert', errText(err));
+      } finally {
+        busy(btn, false, '登录');
+      }
+    });
+
+    /* 课程演示账号：课堂演示没有邮箱验证码时用，状态在四个前台页面通用 */
+    $('demoLoginBtn').addEventListener('click', function () {
+      try {
+        localStorage.setItem('share.user', JSON.stringify({
+          name: '曹秉卓',
+          email: '24130427100454@student.euas.cn',
+          role: 'STUDENT',
+          source: 'demo'
+        }));
+      } catch (e) {}
+      alertBox('loginAlert', '已用课程演示账号进入，正在跳转…', 'ok');
+      setTimeout(function () { location.replace(dest('home.html')); }, 450);
+    });
+
+    /* ================= 登录 · 微信授权 ================= */
+    $('wxLoginBtn').addEventListener('click', async function () {
+      clearAlert('loginAlert');
+      if (!$('wxAgree').checked) {
+        alertBox('loginAlert', '请先勾选同意用户协议和隐私政策');
+        return;
+      }
+      var btn = $('wxLoginBtn');
+      var sub = btn.querySelector('.wx-s');
+      // 平台的微信授权只在发布后的正式域名生效，本地预览会跳到提示页，先拦一下
+      var host = location.hostname;
+      if (!host || host === 'localhost' || host === '127.0.0.1' || /\.local$/i.test(host)) {
+        alertBox('loginAlert', '微信登录要在发布后的正式网址才可用，本地预览请先用邮箱验证码');
+        return;
+      }
+      var sc = '';
+      try { sc = new URLSearchParams(location.search).get('sharecode') || ''; } catch (e) {}
+      var redirectTo = location.origin + location.pathname + (sc ? '?sharecode=' + encodeURIComponent(sc) : '');
+      btn.disabled = true;
+      if (sub) sub.textContent = '正在前往微信授权…';
+      try {
+        var r = await cloud.auth.signInWithOAuth({
+          provider: 'wechat',
+          redirectTo: redirectTo
+        });
+        if (r.error) { alertBox('loginAlert', errText(r.error)); return; }
+        if (!r.data || !r.data.url) {
+          alertBox('loginAlert', '微信登录暂时不可用，先试试邮箱验证码');
+          return;
+        }
+        location.href = r.data.url;
+      } catch (err) {
+        alertBox('loginAlert', errText(err));
+      } finally {
+        btn.disabled = false;
+        if (sub && sub.textContent === '正在前往微信授权…') sub.textContent = '跳转微信确认后自动返回，无需记密码';
+      }
+    });
+
+    /* ================= 注册 ================= */
+    restoreDraft();
+    bindSchool();
+
+    ['regName', 'regEmail', 'regSchool', 'regInvite'].forEach(function (id) {
+      $(id).addEventListener('input', saveDraft);
+    });
+
+    $('regEmail').addEventListener('input', function () {
+      var v = $('regEmail').value.trim();
+      if (regOtp && regOtp.email !== v) regOtp = null;
+    });
+
+    $('regForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      clearAlert('regAlert');
+      var name = $('regName').value.trim();
+      var email = $('regEmail').value.trim();
+      var code = $('regCode').value.trim();
+      if (!name) { alertBox('regAlert', '先起个昵称吧，别人看到资料时显示它'); $('regName').focus(); return; }
+      if (!email) { alertBox('regAlert', '请填写邮箱'); return; }
+      if (!isEmail(email)) { alertBox('regAlert', '请输入有效的邮箱地址'); return; }
+      if (!code) { alertBox('regAlert', '请填写邮箱验证码'); return; }
+      if (!regOtp || regOtp.email !== email) {
+        alertBox('regAlert', '验证码还没发送，或者邮箱改过了，请重新点「发送验证码」');
+        return;
+      }
+      if (!$('regAgree').checked) { alertBox('regAlert', '请先同意用户协议和隐私政策'); return; }
+
+      var existing = !!regOtp.isExistingUser;
+      var btn = $('regSubmitBtn');
+      busy(btn, true, existing ? '验证中...' : '注册中...');
+      try {
+        var done = await cloud.auth.verifyOtp({
+          email: email,
+          verificationId: regOtp.verificationId,
+          isExistingUser: existing,
+          token: code
+        });
+        if (done.error) { alertBox('regAlert', errText(done.error)); return; }
+        try {
+          localStorage.setItem(KEY_NICK, name);
+          localStorage.removeItem(KEY_DRAFT);
+        } catch (err) {}
+        alertBox('regAlert', existing ? '这个邮箱已经有账号，正在登录…' : '注册成功，正在进入…', 'ok');
+        setTimeout(function () { location.replace(dest('home.html')); }, 700);
+      } catch (err) {
+        alertBox('regAlert', errText(err));
+      } finally {
+        busy(btn, false, '注册并登录');
+      }
+    });
+
+    $('regSendBtn').addEventListener('click', async function () {
+      clearAlert('regAlert');
+      var email = $('regEmail').value.trim();
+      if (!email) { alertBox('regAlert', '请填写邮箱'); $('regEmail').focus(); return; }
+      if (!isEmail(email)) { alertBox('regAlert', '请输入有效的邮箱地址'); return; }
+      var btn = $('regSendBtn');
+      btn.disabled = true;
+      btn.textContent = '发送中...';
+      try {
+        var sent = await cloud.auth.sendOtp({ email: email });
+        if (sent.error) {
+          btn.disabled = false;
+          btn.textContent = '发送验证码';
+          alertBox('regAlert', errText(sent.error));
+          return;
+        }
+        regOtp = {
+          email: email,
+          verificationId: sent.data.verificationId,
+          isExistingUser: !!sent.data.isExistingUser
+        };
+        startCountdown(btn, 60);
+        alertBox('regAlert', sent.data.isExistingUser
+          ? '这个邮箱已经有账号，验证后会直接登录'
+          : '验证码已发到 ' + email + '，请查收邮箱', 'ok');
+        $('regCode').focus();
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = '发送验证码';
+        alertBox('regAlert', errText(err));
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+星链 Link 学习资料共享平台 · 小组分工交付包
+学号 24130427100454 ｜ 统本软件工程 2406 班 ｜ 2026 年 12 月
+
+仓库地址：https://gitee.com/jiu-miovo/material-share-platform
+线上地址：https://material-share-mini.app.workbuddy.host/home.html?sharecode=CLPGWIEOQR
+
+成员：曹秉卓
+角色：项目负责人 / 系统建模
+分工：任务分析、总体架构与模块划分、答辩汇报（工作量 30%）
+
+本包内容
+01-仓库与配置/     README、.gitignore、pom.xml、application.yml、启动脚本
+02-文档/           系统分析与设计报告、答辩 PPT、综合能力实训课程报告
+
+说明
+- README 写明了技术栈、目录结构与启动步骤，是仓库的入口文档。
+- 总体架构（四层：终端 / 公共能力 / 接口 / 数据）与 10 个功能模块的划分见报告第 3 章。
+- 答辩 PPT 12 页，含选题、设计过程、结果、问题解决与总结。

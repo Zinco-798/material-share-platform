@@ -1,0 +1,19 @@
+星链 Link 学习资料共享平台 · 小组分工交付包
+学号 24130427100454 ｜ 统本软件工程 2406 班 ｜ 2026 年 12 月
+
+仓库地址：https://gitee.com/jiu-miovo/material-share-platform
+线上地址：https://material-share-mini.app.workbuddy.host/home.html?sharecode=CLPGWIEOQR
+
+成员：师宇泽
+角色：测试与文档
+分工：测试用例设计与执行、报告排版、答辩材料（工作量 19%）
+
+本包内容
+01-测试代码/ 后端 JUnit 测试、Selenium 自动化工程、Jest 单测、JMeter 计划
+02-测试文档/ 软件测试大作业报告、黑盒用例表
+
+说明
+- 后端测试：mvn test（JUnit 5 + Mockito + MockMvc）。
+- 自动化：selenium-auto/ 下 mvn test，需本机 chromedriver 158。
+- 单测：jest-unit/ 下 npx jest --coverage。
+- 性能：jmeter -n -t 星链Link-接口性能测试.jmx -l result.jtl -e -o report。

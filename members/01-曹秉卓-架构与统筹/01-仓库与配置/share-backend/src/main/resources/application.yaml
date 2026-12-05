@@ -1,0 +1,50 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: share-backend
+  datasource:
+    url: ${SHARE_DB_URL:jdbc:mysql://127.0.0.1:3307/share?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${SHARE_DB_USER:root}
+    password: ${SHARE_DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 20
+  data:
+    redis:
+      host: ${SHARE_REDIS_HOST:127.0.0.1}
+      port: ${SHARE_REDIS_PORT:6379}
+      timeout: 3s
+      lettuce:
+        pool:
+          max-active: 16
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+  web:
+    resources:
+      static-locations: file:../share-frontend/,classpath:/static/
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+
+app:
+  token-ttl-seconds: 7200          # 登录态 2 小时，每次访问续期
+  list-cache-seconds: 60           # 资料列表缓存 60 秒
+  upload:
+    max-size-mb: 20                # 单个文件上限，超过直接拒
+    allowed-ext: pdf,doc,docx,ppt,pptx,xls,xlsx,txt,md,zip,jpg,jpeg,png   # 扩展名白名单
+    dedupe-ttl-seconds: 604800     # 秒传指纹在 Redis 里保留 7 天
+  storage:
+    endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:9000}
+    access-key: ${MINIO_AK:minioadmin}
+    secret-key: ${MINIO_SK:minioadmin}
+    bucket: ${MINIO_BUCKET:share-files}
+
+logging:
+  level:
+    root: warn
+    com.ouya.share: info
